@@ -30,6 +30,8 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .logo{display:flex;align-items:center;gap:9px;font:700 21px 'Space Grotesk';letter-spacing:-.4px}
 .tag{font:700 10px 'DM Sans';letter-spacing:.08em;color:var(--n);background:var(--l);padding:3px 8px;border-radius:99px;text-transform:uppercase}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--sk);box-shadow:0 0 0 4px rgba(245,196,81,.22),0 0 16px var(--sk)}
+.hright{display:grid;justify-items:end;gap:3px}
+#attr{font:500 8px 'DM Sans';color:#7f8aa3;letter-spacing:.02em;line-height:1}
 .pill{background:var(--n2);color:var(--l);padding:5px 13px;border-radius:99px;font:700 14px 'Space Grotesk';border:1px solid rgba(245,196,81,.25)}
 .glass{background:rgba(19,27,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(245,196,81,.16);color:var(--c);border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 #search{position:absolute;top:60px;left:12px;right:12px;z-index:10;padding:10px}
@@ -91,7 +93,7 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
 <body>
 <div class="app" id="app">
   <div id="map"></div>
-  <header><div class="logo"><span class="dot"></span>Luciole<span class="tag" id="tg">Prototype</span></div><div class="pill" id="pill">0</div></header>
+  <header><div class="logo"><span class="dot"></span>Luciole<span class="tag" id="tg">Prototype</span></div><div class="hright"><div class="pill" id="pill">0</div><small id="attr">© Esri · OpenStreetMap</small></div></header>
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
@@ -143,7 +145,6 @@ if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding
 
 /* carte : tuiles CARTO (données OpenStreetMap), toute la France ; en mode démo, une ville fictive dessinée sans réseau */
 const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([48.8566,2.3522],12);
-L.control.attribution({position:'topright',prefix:false}).addTo(map);
 const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map),gG=L.layerGroup();
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
 const ffm=L.marker([48.8566,2.3522],{icon:ic('ff','',22),interactive:false,zIndexOffset:900});
@@ -201,6 +202,7 @@ function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
       toast('Fond de carte de secours (aucune clé nécessaire).');
     });
   }
+  const at=$('#attr');if(at)at.textContent=st.demo?'Ville fictive · démo':(T[6]||'© OpenStreetMap');
   drawGrid()}
 const allAl=()=>st.alerts.concat(st.demo?DM.alerts:[]);
 /* fiabilité d'une alerte : confirmations des marcheurs, moins l'âge. Sous 40 %, elle n'influence plus l'itinéraire. */
