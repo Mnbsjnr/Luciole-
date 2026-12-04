@@ -32,6 +32,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .dot{width:14px;height:14px;border-radius:50%;background:var(--sk);box-shadow:0 0 0 4px rgba(245,196,81,.22),0 0 16px var(--sk)}
 .hright{display:grid;justify-items:end;gap:3px}
 #attr{font:500 8px 'DM Sans';color:#7f8aa3;letter-spacing:.02em;line-height:1}
+#diag{position:absolute;z-index:5;left:12px;top:auto;display:none;font:500 9px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a9b4cc;background:rgba(19,27,46,.72);border:1px solid rgba(245,196,81,.14);border-radius:7px;padding:2px 6px;pointer-events:none;white-space:nowrap;letter-spacing:.02em}
 .pill{background:var(--n2);color:var(--l);padding:5px 13px;border-radius:99px;font:700 14px 'Space Grotesk';border:1px solid rgba(245,196,81,.25)}
 .glass{background:rgba(19,27,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(245,196,81,.16);color:var(--c);border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 #search{position:absolute;top:60px;left:12px;right:12px;z-index:10;padding:10px}
@@ -95,6 +96,7 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
 <div class="app" id="app">
   <div id="map"></div>
   <header><div class="logo"><span class="dot"></span>Luciole<span class="tag" id="tg">Prototype</span></div><div class="hright"><div class="pill" id="pill">0</div><small id="attr">© Esri · OpenStreetMap</small></div></header>
+  <div id="diag" aria-hidden="true"></div>
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
@@ -137,10 +139,12 @@ const THEMES={
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
-const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit','neon','retro','pastel'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:true,consent:null,fam:{sub:false},rep:70,rec:[]});
+const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit','neon','retro','pastel'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:true,consent:null,fam:{sub:false},rep:70,rec:[],diag:false});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
 st.demo=false; /* le mode démo se réactive à la demande, il ne bloque pas l'ouverture */
+/* mode diagnostic : ?diag=1 dans l'URL, ou l'interrupteur du profil */
+const DQ=/[?&]diag=(1|0)(\D|$)/.exec(location.search);if(DQ)st.diag=DQ[1]=='1';st.diag=!!st.diag;
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
 let tab='trip',mode='safe',cur=null,walk=null,P0=null,P1=null,pos=null,sug=[],sugQ='',sugW='',tm,trailL,SP=[];
 const sgc={};
@@ -246,6 +250,26 @@ function drawRoutes(){gR.clearLayers();if(!cur)return;const on=cur[mode],off=cur
   L.polyline(on.q,{color:'#F5C451',weight:16,opacity:.28}).addTo(gR);L.polyline(on.q,{color:'#F5C451',weight:6,lineCap:'round',className:'glow'}).addTo(gR);
   L.marker(on.q[on.q.length-1],{icon:ic('hm','',20),interactive:false}).addTo(gR)}
 function drawAlerts(){gA.clearLayers();allAl().forEach((a,i)=>L.marker([a.lat,a.lng],{icon:ic('am','!',28,rel(a)<60?'opacity:.6':'')}).on('click',()=>A.al(i)).addTo(gA))}
+
+/* mode diagnostic discret : affiche le zoom courant et l'écart en pixels entre chaque point affiché
+   et la position que la carte lui donne. Un écart qui reste à 0 px au zoom veut dire que les points suivent bien le tracé. */
+let dgT=null;
+const dgPoints=()=>{const o=[];[gR,gA,gS,gM,gW].forEach(g=>g.eachLayer(l=>{if(l.getLatLng&&l._icon&&l._icon.isConnected)o.push(l)}));return o};
+function dgPlace(){const el=$('#diag');
+  /* sous la barre de recherche, au-dessus de la carte ; la feuille passe devant (z-index plus haut) */
+  el.style.left='12px';el.style.bottom='auto';el.style.top='16px';
+  const sr=$('#search');
+  if(sr&&getComputedStyle(sr).display!='none'){const ap=$('#app').getBoundingClientRect(),r=sr.getBoundingClientRect();
+    el.style.top=Math.round(r.bottom-ap.top+8)+'px'}}
+function diagTick(){const el=$('#diag');if(!el)return;if(!st.diag||tab!='trip'){el.style.display='none';return}
+  const cr=map.getContainer().getBoundingClientRect(),mk=dgPoints();let max=0;
+  mk.forEach(l=>{const p=map.latLngToContainerPoint(l.getLatLng()),r=l._icon.getBoundingClientRect(),
+    g=Math.hypot(r.left+r.width/2-cr.left-p.x,r.top+r.height/2-cr.top-p.y);if(g>max)max=g});
+  el.style.display='block';dgPlace();
+  el.textContent=`zoom ${map.getZoom().toFixed(1).replace('.',',')} · écart ${max.toFixed(1).replace('.',',')} px · ${mk.length} pts`}
+function diagSet(on,quiet){st.diag=!!on;save();clearInterval(dgT);if(st.diag)dgT=setInterval(diagTick,350);diagTick();
+  if(!quiet)toast(st.diag?'Mode diagnostic activé : zoom et écart des points affichés sous la recherche.':'Mode diagnostic désactivé.')}
+map.on('zoomend moveend',()=>{if(st.diag)diagTick()});
 function drawMe(){gM.clearLayers();st.walks.forEach(w=>{L.polyline(w,{color:'#F5C451',weight:12,opacity:.18}).addTo(gM);L.polyline(w,{color:'#F5C451',weight:3,className:'glow'}).addTo(gM)})}
 
 /* écrans */
@@ -289,9 +313,10 @@ function renderProf(){
   <div class="card dark"><h3>Luciole+</h3><p>3,99 €/mois ou 29,99 €/an : skins exclusifs, Lumens doublés, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>6,99 €/mois pour 5 comptes : tableau de bord parents, trajets récurrents, arrivées notifiées.</p><p style="margin-top:10px;color:var(--l)">Toutes les fonctions de sécurité restent gratuites.</p></div>
   ${profExtra()}
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Scénario de démonstration : lycée Jeanne d'Arc → 42 rue Mustel, Rouen</label></div>
+  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dg" ${st.diag?'checked':''}> Mode diagnostic : zoom et écart des points en haut de la carte</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
 const RN={trip:renderTrip,me:renderMe,lum:renderLum,prof:renderProf};
-function refresh(){$('#pill').textContent=st.lum+' ●';const dx=$('#demox');if(dx)dx.style.display=st.demo?'':'none';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();save()}
+function refresh(){$('#pill').textContent=st.lum+' ●';const dx=$('#demox');if(dx)dx.style.display=st.demo?'':'none';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();if(st.diag)diagTick();save()}
 
 /* interface */
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
@@ -538,16 +563,17 @@ const A={
   famcall(i){toast('Appel vers '+famK[+i].n+' (simulation)')},
   add(){const v=$('#np').value.trim();if(!v)return toast('Écris un prénom.');st.proches.push(v);refresh()},
   rm(i){st.proches.splice(+i,1);refresh()},
-  reset(){if(confirm('Remettre la démo à zéro ?')){const d=st.demo,o=st.onb,c=st.consent;st=fresh();st.onb=o;st.consent=c;setDemo(d)}}
+  reset(){if(confirm('Remettre la démo à zéro ?')){const d=st.demo,o=st.onb,c=st.consent,g=st.diag;st=fresh();st.onb=o;st.consent=c;st.diag=g;setDemo(d);if(g)diagSet(true,true)}}
 };
 document.addEventListener('click',e=>{const sh=e.target.classList&&e.target.classList.contains('sheet')?e.target:null;if(sh&&e.offsetY<30){sh.classList.toggle('min');return}const t=e.target.closest('[data-a]');if(!t)return;const[a,...x]=t.dataset.a.split(':');A[a]&&A[a](...x,t)});
 document.addEventListener('input',e=>{if(e.target.id=='from'||e.target.id=='to')suggest(e.target.id);if(e.target.id=='nr')netUpd(+e.target.value)});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&(id=='from'||id=='to')){
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
-document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
+document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='dg')diagSet(e.target.checked);if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
 applyTheme();if(st.demo)map.fitBounds(DMB(),{padding:[20,20]});
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
 refresh();
+if(st.diag)diagSet(true,true);
 if(!st.onb)onb(0);
 </script>
 </body>

@@ -17,6 +17,15 @@ Le scénario de démonstration se passe à Rouen : du lycée Jeanne d'Arc au 42 
 avec deux itinéraires piétons réels (3,4 km direct mais mal éclairé et signalé, 3,9 km
 plus long mais sans signalement). Les signalements, eux, sont simulés.
 
+## Mode diagnostic
+
+Un badge discret affiche le zoom courant et l'écart en pixels entre chaque point
+affiché et la position que la carte lui donne. Il s'active avec `?diag=1` dans l'URL
+ou la case « Mode diagnostic » du profil, et se place sous la barre de recherche.
+
+Un écart qui reste à 0 px pendant le zoom veut dire que les points suivent bien le
+tracé ; une valeur qui monte signale un décalage de rendu.
+
 ## Aucune clé API
 
 La carte est volontairement sans clé :
