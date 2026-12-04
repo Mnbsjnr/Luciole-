@@ -143,7 +143,7 @@ let tab='trip',mode='safe',cur=null,walk=null,P0=null,P1=null,pos=null,sug=[],su
 const sgc={};
 if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding:24px">Le moteur de carte (assets/leaflet.js) n’a pas pu être chargé.<br><br>Vérifie que le dossier assets/ est bien à côté de index.html. Le mode démo, lui, ne demande ni internet ni clé API.</p>';throw 0}
 
-/* carte : tuiles CARTO (données OpenStreetMap), toute la France ; en mode démo, une ville fictive dessinée sans réseau */
+/* carte : tuiles libres Esri / OpenStreetMap, aucune clé API ; en mode démo, une ville fictive dessinée sans réseau */
 const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([48.8566,2.3522],12);
 const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map),gG=L.layerGroup();
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
@@ -190,7 +190,7 @@ function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
   m.style.setProperty('--tf',T[3]);m.style.setProperty('--grid',T[5]);m.style.background=T[4];
   m.style.setProperty('--maptint',(st.theme=='retro'||st.theme=='pastel')?'transparent':'rgba(19,27,46,.34)');
   if(tl){map.removeLayer(tl);tl=null}
-  /* tuiles libres, sans clé API : CARTO (rendu du thème) puis repli sur OpenStreetMap */
+  /* tuiles libres, sans clé API : Esri ou OpenStreetMap selon le thème, avec repli sur l'autre fournisseur */
   if(!st.demo){
     tl=L.tileLayer(T[2],{maxZoom:19,maxNativeZoom:16,attribution:T[6]||A_OSM}).addTo(map);
     /* si les tuiles ne répondent pas (réseau bloqué), repli sur un second fournisseur libre */
