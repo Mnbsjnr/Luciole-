@@ -41,6 +41,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .f button{background:0;border:0;color:var(--l);font:700 12px 'DM Sans';cursor:pointer;padding:6px}
 .chipbar{display:flex;gap:6px;overflow:auto}
 .tb{border:1px solid #46527a;background:0;color:var(--c);padding:6px 12px;border-radius:99px;font:700 12px 'DM Sans';cursor:pointer;white-space:nowrap}.tb.on{background:var(--l);color:var(--n);border-color:var(--l)}
+.tb.gold{border-color:var(--l);color:var(--l)}
 #sg{max-height:170px;overflow:auto}#sg button{display:block;width:100%;text-align:left;background:0;border:0;color:var(--c);padding:9px 8px;border-top:1px solid #2a3558;font:13px 'DM Sans';cursor:pointer}
 .sheet{position:absolute;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:10;padding:16px}
 .sheet:before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#5a6a96;margin:-6px auto 12px}.sheet{cursor:default}.sheet.min{padding-bottom:6px}.sheet.min>*{display:none}.sheet.min:before{margin-bottom:6px}
@@ -97,7 +98,7 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
-    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button></div>
+    <div class="chipbar"><button class="tb gold" id="demox" data-a="demox" style="display:none">Quitter la démo</button><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button></div>
     <div id="sg"></div>
   </div>
   <section class="sheet glass" id="s-trip"></section>
@@ -138,16 +139,17 @@ const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
 const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:true,consent:null,fam:{sub:false},rep:70,rec:[]});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
+st.demo=false; /* le mode démo se réactive à la demande, il ne bloque pas l'ouverture */
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
 let tab='trip',mode='safe',cur=null,walk=null,P0=null,P1=null,pos=null,sug=[],sugQ='',sugW='',tm,trailL,SP=[];
 const sgc={};
 if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding:24px">Le moteur de carte (assets/leaflet.js) n’a pas pu être chargé.<br><br>Vérifie que le dossier assets/ est bien à côté de index.html. Le mode démo, lui, ne demande ni internet ni clé API.</p>';throw 0}
 
 /* carte : tuiles libres Esri / OpenStreetMap, aucune clé API ; en mode démo, une ville fictive dessinée sans réseau */
-const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([48.8566,2.3522],12);
+const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([46.6,2.4],6);
 const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map),gG=L.layerGroup();
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
-const ffm=L.marker([48.8566,2.3522],{icon:ic('ff','',22),interactive:false,zIndexOffset:900});
+const ffm=L.marker([46.6,2.4],{icon:ic('ff','',22),interactive:false,zIndexOffset:900});
 let tl=null;
 
 /* outils géo */
@@ -285,7 +287,7 @@ function renderProf(){
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : ville fictive, marche sans internet</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
 const RN={trip:renderTrip,me:renderMe,lum:renderLum,prof:renderProf};
-function refresh(){$('#pill').textContent=st.lum+' ●';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();save()}
+function refresh(){$('#pill').textContent=st.lum+' ●';const dx=$('#demox');if(dx)dx.style.display=st.demo?'':'none';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();save()}
 
 /* interface */
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
@@ -307,7 +309,7 @@ function suggest(w,now){const q=$('#'+w).value.trim(),nq=q.normalize('NFD').repl
   const run=async()=>{try{const r=sgc[q]||(sgc[q]=await geo(q));showSug(w,hb.concat(r),q);if(!r.length&&!hb.length)$('#sg').innerHTML='<p style="padding:8px">Aucune adresse trouvée.</p>'}catch(e){toast('Recherche d’adresse impossible : vérifie ta connexion.')}};
   now?run():tm=setTimeout(run,1000)}
 function setDemo(on){st.demo=on;stopWalk();cur=null;P0=P1=null;SP=[];sug=[];gR.clearLayers();gS.clearLayers();$('#from').value=$('#to').value='';$('#sg').innerHTML='';
-  applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.setView([48.8566,2.3522],12);refresh()}
+  applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.setView([46.6,2.4],6);refresh()}
 
 /* marche animée sur l’itinéraire choisi */
 function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/10000);const i=Math.floor(w.prog*(q.length-1));
@@ -468,6 +470,7 @@ const A={
     if(st.demo){st.home=DM.end;refresh();return toast('Domicile de démo enregistré.')}
     geo(v).then(r=>{if(!r.length)return toast('Adresse introuvable.');st.home={...r[0],n:r[0].n.split(',').slice(0,3).join(',')};refresh();toast('Domicile enregistré.')}).catch(()=>toast('Recherche impossible : vérifie ta connexion.'))},
   homeclr(){st.home=null;refresh()},
+  demox(){setDemo(false);toast('Carte réelle : recherche une adresse ou touche « Ma position ».')},
   demo(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';plan()},
   pickp(w,j){const x=sug[+j];if(!x)return;$('#'+w).value=x.n=='Rentrer chez moi'?'Chez moi':x.n.split(',').slice(0,2).join(',');w=='from'?P0=x:P1=x;$('#sg').innerHTML='';sug=[];if(!P0&&pos)P0={lat:pos[0],lng:pos[1]};plan()},
   mode(m){if(walk)return toast('Arrête le trajet pour changer d’itinéraire.');mode=m;drawRoutes();renderTrip()},
