@@ -13,7 +13,9 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 4. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
 5. **Profil** : espace villes, espace parents, mode démo, données.
 
-Le mode démo utilise une ville fictive : il marche **sans réseau** et sans carte.
+Le scénario de démonstration se passe à Rouen : du lycée Jeanne d'Arc au 42 rue Mustel,
+avec deux itinéraires piétons réels (3,4 km direct mais mal éclairé et signalé, 3,9 km
+plus long mais sans signalement). Les signalements, eux, sont simulés.
 
 ## Aucune clé API
 
@@ -21,8 +23,8 @@ La carte est volontairement sans clé :
 
 | Besoin | Service | Clé |
 | --- | --- | --- |
-| Fond de carte nuit / néon | Esri Dark Gray (repli : OSM) | non |
-| Fond de carte rétro / pastel | OpenStreetMap / Esri Light Gray | non |
+| Fond de carte nuit / néon | Esri Dark Gray, colorisé par filtre CSS (repli : OSM) | non |
+| Fond de carte rétro / pastel | OpenStreetMap, filtré sepia / désaturé | non |
 | Recherche d'adresse | Nominatim (OpenStreetMap) | non |
 | Itinéraires piétons | OSRM (routing.openstreetmap.de) | non |
 | Éclairage public | Overpass API (tags `lit=yes` d'OSM) | non |
