@@ -1,38 +1,42 @@
-# Luciole — le GPS piéton qui t'éclaire
+# Luciole — démo
 
-Site de présentation + prototype interactif de **Luciole**, une app de navigation piétonne
-qui privilégie les rues éclairées et les signalements des marcheurs plutôt que le trajet
-le plus court.
+Démo interactive de **Luciole**, le GPS piéton qui privilégie les rues éclairées plutôt
+que le trajet le plus court. C'est l'application elle-même : pas de site vitrine.
 
-## Contenu
+**En ligne :** https://mnbsjnr.github.io/Luciole-/
+
+## Utiliser la démo
+
+1. **Rentrer chez moi** ou **Trajet démo** : compare « le plus rassurant » et « le plus court ».
+2. **Démo guidée** : parcours en 7 étapes, à suivre avec « Suivant ».
+3. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
+4. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
+5. **Profil** : espace villes, espace parents, mode démo, données.
+
+Le mode démo utilise une ville fictive : il marche **sans réseau** et sans carte.
+
+## Aucune clé API
+
+La carte est volontairement sans clé :
+
+| Besoin | Service | Clé |
+| --- | --- | --- |
+| Fond de carte nuit / néon | Esri Dark Gray (repli : OSM) | non |
+| Fond de carte rétro / pastel | OpenStreetMap / Esri Light Gray | non |
+| Recherche d'adresse | Nominatim (OpenStreetMap) | non |
+| Itinéraires piétons | OSRM (routing.openstreetmap.de) | non |
+| Éclairage public | Overpass API (tags `lit=yes` d'OSM) | non |
+
+Leaflet est embarqué dans `assets/`, donc rien ne dépend d'un CDN.
+
+## Fichiers
 
 | Fichier | Rôle |
 | --- | --- |
-| `index.html` | Page de présentation (problème, solution, Lumens, espace villes, Pack Famille, tarifs) |
-| `demo.html` | Prototype jouable : carte, itinéraires, signalements, Lumens, espace villes, espace parents |
-
-## Voir la démo
-
-Ouvrir `index.html` puis « Charger la démo », ou aller directement sur `demo.html`.
-
-Dans la démo :
-
-- **Rentrer chez moi** / **Trajet démo** : un trajet comparé entre « le plus court » et « le plus rassurant ».
-- **Démo guidée** (Profil → Pour la présentation) : parcours en 7 étapes.
-- **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
-- **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
-- **Espace villes** et **Espace parents** : vues B2B et Pack Famille, avec données fictives.
-
-## Technique
-
-Site statique, sans build ni dépendance installée :
-
-- HTML/CSS/JS seuls, polices Google Fonts (Space Grotesk, DM Sans).
-- Démo : Leaflet + tuiles CARTO / OpenStreetMap, géocodage Nominatim, routage OSRM piéton,
-  éclairage public via Overpass — uniquement en mode réel. Le mode démo fonctionne sans réseau.
-- Préférences stockées en `localStorage`, aucune donnée envoyée.
+| `index.html` | l'application (HTML/CSS/JS, sans build) |
+| `assets/leaflet.js`, `assets/leaflet.css` | moteur de carte local |
 
 ## Prototype
 
-Aucun service réel n'est en production : paiements, partages et positions sont simulés.
+Paiements, partages et positions sont simulés ; les préférences restent en `localStorage`.
 Luciole ne remplace pas les secours — en danger, **17** ou **112**.
