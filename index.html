@@ -20,7 +20,8 @@ h1,h2,h3,.big{font-family:'Space Grotesk',system-ui,sans-serif}
 .app{width:100%;max-width:440px;height:100dvh;position:relative;overflow:hidden;background:var(--n)}
 @media(min-width:500px){.app{height:min(880px,calc(100dvh - 32px));border-radius:36px;border:6px solid var(--n2);box-shadow:0 0 100px rgba(245,196,81,.2)}}
 #map{position:absolute;inset:0;z-index:0;background:var(--n)}.leaflet-container{font:inherit}
-.leaflet-tile-pane{filter:var(--tf,none)}
+/* filtre appliqué tuile par tuile : un filtre sur le pane entier perturbe le rendu pendant le zoom sur mobile */
+.leaflet-tile{filter:var(--tf,none)}
 .gridl{stroke:var(--grid,#26324f)!important}
 .leaflet-control-attribution{background:rgba(19,27,46,.6)!important;color:#8e98b2!important;font-size:9px}.leaflet-control-attribution a{color:#aab2c5!important}
 .glow{filter:drop-shadow(0 0 7px #F5C451)}
@@ -151,6 +152,11 @@ const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup(
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
 const ffm=L.marker([46.6,2.4],{icon:ic('ff','',22),interactive:false,zIndexOffset:900});
 let tl=null;
+/* sur mobile, la barre d'adresse repliée change la hauteur visible : sans ce rappel, les points et les tuiles se décalent */
+let ivT=null;
+const remeasure=()=>{clearTimeout(ivT);ivT=setTimeout(()=>map.invalidateSize(),260)};
+addEventListener('resize',remeasure);addEventListener('orientationchange',remeasure);
+if(window.visualViewport)visualViewport.addEventListener('resize',remeasure);
 
 /* outils géo */
 const D=(a,b)=>{const k=111320,x=(a[1]-b[1])*Math.cos(a[0]*Math.PI/180)*k,y=(a[0]-b[0])*k;return Math.hypot(x,y)};
@@ -210,7 +216,11 @@ async function spFetch(lat,lng,r){
   try{const j=await ovp(`[out:json][timeout:15];node["amenity"~"^(pharmacy|cafe|bar|pub|restaurant)$"]["name"](around:${r},${lat},${lng});out 40;`);
     return j.elements.map(x=>({n:x.tags.name,lat:x.lat,lng:x.lon}))}catch(e){return null}}
 async function loadSP(){if(!cur)return;const q=cur.short.q,mid=q[Math.floor(q.length/2)],s=await spFetch(mid[0],mid[1],Math.min(1500,Math.round(cur.short.d/2)+300));if(s){SP=s;drawSP()}}
-function drawSP(){gS.clearLayers();SP.forEach(s=>L.marker([s.lat,s.lng],{icon:ic('sp',SHIELD,26)}).bindTooltip(esc(s.n)).addTo(gS))}
+function drawSP(){gS.clearLayers();if(!SP.length)return;
+  /* on n'affiche que les refuges vraiment proches du trajet : au-delà, la carte devient illisible */
+  const ref=cur?(cur[mode].q[Math.floor(cur[mode].q.length/2)]):map.getCenter();
+  SP.map(s=>({s,d:D([s.lat,s.lng],[ref.lat??ref[0],ref.lng??ref[1]])})).sort((a,b)=>a.d-b.d).slice(0,5)
+    .forEach(({s})=>L.marker([s.lat,s.lng],{icon:ic('sp',SHIELD,24)}).bindTooltip(esc(s.n)).addTo(gS))}
 function nearestSP(p){let b=null,bd=1e9;SP.forEach(s=>{const d=D([p.lat,p.lng],[s.lat,s.lng]);if(d<bd){bd=d;b=s}});return b?{...b,d:Math.round(bd)}:null}
 
 /* calcul du trajet le plus rassurant parmi les itinéraires piétons possibles */
@@ -232,8 +242,8 @@ const fitRoutes=b=>{const sr=$('#search').getBoundingClientRect(),sh=$('#s-trip'
   map.fitBounds(b,{paddingTopLeft:[30,top],paddingBottomRight:[30,bottom],maxZoom:16})};
 function drawRoutes(){gR.clearLayers();if(!cur)return;const on=cur[mode],off=cur[mode=='safe'?'short':'safe'];
   if(off!==on)L.polyline(off.q,{color:'#8892aa',weight:4,dashArray:'1 9',lineCap:'round',opacity:.75}).addTo(gR);
-  L.polyline(on.q,{color:'#131B2E',weight:9,opacity:.45,lineCap:'round'}).addTo(gR);
-  L.polyline(on.q,{color:'#F5C451',weight:15,opacity:.2}).addTo(gR);L.polyline(on.q,{color:'#F5C451',weight:5,lineCap:'round',className:'glow'}).addTo(gR);
+  L.polyline(on.q,{color:'#131B2E',weight:11,opacity:.75,lineCap:'round'}).addTo(gR);
+  L.polyline(on.q,{color:'#F5C451',weight:16,opacity:.28}).addTo(gR);L.polyline(on.q,{color:'#F5C451',weight:6,lineCap:'round',className:'glow'}).addTo(gR);
   L.marker(on.q[on.q.length-1],{icon:ic('hm','',20),interactive:false}).addTo(gR)}
 function drawAlerts(){gA.clearLayers();allAl().forEach((a,i)=>L.marker([a.lat,a.lng],{icon:ic('am','!',28,rel(a)<60?'opacity:.6':'')}).on('click',()=>A.al(i)).addTo(gA))}
 function drawMe(){gM.clearLayers();st.walks.forEach(w=>{L.polyline(w,{color:'#F5C451',weight:12,opacity:.18}).addTo(gM);L.polyline(w,{color:'#F5C451',weight:3,className:'glow'}).addTo(gM)})}
