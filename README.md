@@ -54,6 +54,18 @@ La carte est volontairement sans clé :
 
 Leaflet est embarqué dans `assets/`, donc rien ne dépend d'un CDN.
 
+## Interface
+
+Direction « Lampe de rue » : une encre chaude (`#171310`), un seul accent ambre
+(`#E7A73C`) réservé au tracé, à l'action principale et aux Lumens, et des surfaces
+mates séparées par des cheveux à 7 %. Les titres et les chiffres sont en Fraunces,
+le reste en DM Sans. Rien ne brille : la luciole n'est plus qu'un point cerclé et
+le tracé de l'itinéraire une ligne fine, sans halo.
+
+La luciole du compagnon est dessinée en SVG avec des dégradés radiaux (corps
+chitineux, lanterne émissive, ailes translucides) : elle reste animée — ailes,
+clignement, bouche quand elle parle, anneaux quand elle s'inquiète.
+
 ## Fichiers
 
 | Fichier | Rôle |
