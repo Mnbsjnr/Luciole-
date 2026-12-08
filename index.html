@@ -160,6 +160,9 @@ const SKINS={classique:['Classique','#F5C451',0],aurore:['Aurore','#FF8A65',150]
 /* thèmes de carte : [nom, prix en Lumens, tuiles, filtre CSS, fond, couleur des rues du mode démo] */
 const A_ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const A_OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+/* filtre de repli quand les tuiles OSM remplacent Esri (nuit / néon) */
+const FB_TF={nuit:'invert(.9) hue-rotate(180deg) saturate(.6) brightness(.95) contrast(.95)',
+  neon:'invert(.92) hue-rotate(160deg) saturate(2.2) brightness(1.02)'};
 const THEMES={
   nuit:['Nuit',0,A_ESRI,'sepia(.5) hue-rotate(178deg) saturate(1.7) brightness(.86) contrast(1.06)','#0e1526','#26324f'],
   neon:['Néon',0,A_ESRI,'sepia(1) hue-rotate(148deg) saturate(4.5) brightness(.92) contrast(1.2)','#0a0f24','#1f6f86'],
@@ -236,7 +239,9 @@ function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
     tl=L.tileLayer(T[2],{maxZoom:19,maxNativeZoom:16,attribution:'© OpenStreetMap · Esri'}).addTo(map);
     /* si le fournisseur principal ne répond pas (réseau, filtrage), on bascule sur l'autre */
     let te=0;tl.on('tileerror',()=>{if(++te<4||tl._fb)return;tl._fb=1;map.removeLayer(tl);
-      tl=L.tileLayer(alt,{maxZoom:19,attribution:'© OpenStreetMap · Esri'}).addTo(map);toast('Fond de carte de secours activé.')})
+      tl=L.tileLayer(alt,{maxZoom:19,attribution:'© OpenStreetMap · Esri'}).addTo(map);
+      if(alt===A_OSM&&FB_TF[st.theme])m.style.setProperty('--tf',FB_TF[st.theme]);
+      toast('Fond de carte de secours activé.')})
   }
   drawGrid()}
 const allAl=()=>st.alerts.concat(st.demo?DM.alerts:[]);
@@ -320,7 +325,7 @@ function renderProf(){
   <div class="item"><small>${st.refs} ami${st.refs>1?'s':''} parrainé${st.refs>1?'s':''}</small><button class="btn sm" style="flex:0;white-space:nowrap" data-a="refsim">Simuler une inscription</button></div></div>
   <div class="card dark"><h3>Luciole+</h3><p>3,99 €/mois ou 29,99 €/an : skins exclusifs, Lumens doublés, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>6,99 €/mois pour 5 comptes : tableau de bord parents, trajets récurrents, arrivées notifiées.</p><p style="margin-top:10px;color:var(--l)">Toutes les fonctions de sécurité restent gratuites.</p></div>
   ${profExtra()}
-  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : ville fictive, marche sans internet</label></div>
+  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : trajet de Rouen embarqué, marche sans réseau</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
 function sheetTheme(){
   sheet(`<h2 style="margin-bottom:4px">Thème de carte</h2><small style="color:var(--t)">Quatre fonds, tous gratuits. La carte reste centrée sur la France.</small>
