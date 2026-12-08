@@ -687,7 +687,7 @@ document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
 document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='d1'){st.disc.on=e.target.checked;save()}if(e.target.id=='d2'){st.disc.vib=e.target.checked;save()}if(e.target.id=='d3'){st.disc.sim=e.target.checked;refresh()}if(e.target.id=='cv'){st.cmp.voice=e.target.checked;save()}if(e.target.id=='ca'){st.cmp.auto=e.target.checked;save()}if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
 document.addEventListener('keydown',e=>{if(e.key=='AudioVolumeUp'||e.key=='AudioVolumeDown')press('vol')});
-applyTheme();if(st.demo)map.fitBounds(DMB(),{padding:[20,20]});else map.fitBounds(FR_BOUNDS,{padding:[10,10]});
+applyTheme();map.fitBounds(FR_BOUNDS,{padding:[10,10]});/* l'app s'ouvre toujours sur la carte de France */
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
 refresh();
 if(!st.onb)onb(0);
