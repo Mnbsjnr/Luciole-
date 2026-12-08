@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131B2E">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Luciole">
-<meta name="description" content="Démo interactive de Luciole, le GPS piéton qui privilégie les rues éclairées. Fonctionne sans clé API.">
-<title>Luciole — démo · le GPS piéton qui t’éclaire</title>
+<title>Luciole – Le GPS piéton qui t’éclaire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="assets/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--n:#131B2E;--n2:#1c2742;--l:#F5C451;--a:#8C5E00;--c:#F6F2E8;--w:#fffdf6;--t:#4b5468;--sk:#F5C451}
 *{box-sizing:border-box;margin:0}
@@ -20,8 +16,7 @@ h1,h2,h3,.big{font-family:'Space Grotesk',system-ui,sans-serif}
 .app{width:100%;max-width:440px;height:100dvh;position:relative;overflow:hidden;background:var(--n)}
 @media(min-width:500px){.app{height:min(880px,calc(100dvh - 32px));border-radius:36px;border:6px solid var(--n2);box-shadow:0 0 100px rgba(245,196,81,.2)}}
 #map{position:absolute;inset:0;z-index:0;background:var(--n)}.leaflet-container{font:inherit}
-/* filtre appliqué tuile par tuile : un filtre sur le pane entier perturbe le rendu pendant le zoom sur mobile */
-.leaflet-tile{filter:var(--tf,none)}
+.leaflet-tile-pane{filter:var(--tf,none)}
 .gridl{stroke:var(--grid,#26324f)!important}
 .leaflet-control-attribution{background:rgba(19,27,46,.6)!important;color:#8e98b2!important;font-size:9px}.leaflet-control-attribution a{color:#aab2c5!important}
 .glow{filter:drop-shadow(0 0 7px #F5C451)}
@@ -30,9 +25,6 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .logo{display:flex;align-items:center;gap:9px;font:700 21px 'Space Grotesk';letter-spacing:-.4px}
 .tag{font:700 10px 'DM Sans';letter-spacing:.08em;color:var(--n);background:var(--l);padding:3px 8px;border-radius:99px;text-transform:uppercase}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--sk);box-shadow:0 0 0 4px rgba(245,196,81,.22),0 0 16px var(--sk)}
-.hright{display:grid;justify-items:end;gap:3px}
-#attr{font:500 8px 'DM Sans';color:#7f8aa3;letter-spacing:.02em;line-height:1}
-#diag{position:absolute;z-index:5;left:12px;top:auto;display:none;font:500 9px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a9b4cc;background:rgba(19,27,46,.72);border:1px solid rgba(245,196,81,.14);border-radius:7px;padding:2px 6px;pointer-events:none;white-space:nowrap;letter-spacing:.02em}
 .pill{background:var(--n2);color:var(--l);padding:5px 13px;border-radius:99px;font:700 14px 'Space Grotesk';border:1px solid rgba(245,196,81,.25)}
 .glass{background:rgba(19,27,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(245,196,81,.16);color:var(--c);border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 #search{position:absolute;top:60px;left:12px;right:12px;z-index:10;padding:10px}
@@ -42,7 +34,6 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .f button{background:0;border:0;color:var(--l);font:700 12px 'DM Sans';cursor:pointer;padding:6px}
 .chipbar{display:flex;gap:6px;overflow:auto}
 .tb{border:1px solid #46527a;background:0;color:var(--c);padding:6px 12px;border-radius:99px;font:700 12px 'DM Sans';cursor:pointer;white-space:nowrap}.tb.on{background:var(--l);color:var(--n);border-color:var(--l)}
-.tb.gold{border-color:var(--l);color:var(--l)}
 #sg{max-height:170px;overflow:auto}#sg button{display:block;width:100%;text-align:left;background:0;border:0;color:var(--c);padding:9px 8px;border-top:1px solid #2a3558;font:13px 'DM Sans';cursor:pointer}
 .sheet{position:absolute;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:10;padding:16px}
 .sheet:before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#5a6a96;margin:-6px auto 12px}.sheet{cursor:default}.sheet.min{padding-bottom:6px}.sheet.min>*{display:none}.sheet.min:before{margin-bottom:6px}
@@ -89,18 +80,56 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
 .tb.light{color:var(--n);border-color:#cfc6ab}.tb.light.on{background:var(--n);color:var(--l);border-color:var(--n)}
 #guide{position:absolute;top:58px;left:12px;right:12px;z-index:48;padding:12px}
 .app.gd #search{display:none}.app.gd #ov{padding-top:150px}.app.gd #toast{top:178px}
+/* compagnon virtuel : motion design */
+#cmp{position:absolute;left:12px;right:12px;z-index:34;display:none;align-items:flex-end;gap:6px;pointer-events:none}
+#cmp.on{display:flex}#cmp>*{pointer-events:auto}
+.cf{width:78px;height:78px;flex:none;cursor:pointer;background:0;border:0;padding:0;animation:cin .95s cubic-bezier(.2,.9,.3,1) both}
+.cf svg{width:100%;height:100%;overflow:visible;animation:bob 3.2s ease-in-out infinite}
+.cf .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-in-out infinite}
+.cf .wl,.cf .wr{transform-box:view-box;animation:flapL .14s ease-in-out infinite alternate}
+.cf .wl{transform-origin:46px 47px}.cf .wr{transform-origin:54px 47px;animation-name:flapR}
+.cf .tail{filter:drop-shadow(0 0 5px var(--sk));animation:tg 2.2s ease-in-out infinite}
+.cf .tip{filter:drop-shadow(0 0 3px var(--sk));animation:tg 1.6s ease-in-out infinite}
+.cf .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.cf .brow{display:none}.cf .mouth{transform-box:fill-box;transform-origin:center}
+.cf .rp{opacity:0;transform-box:fill-box;transform-origin:center}.cf .rp.r2{animation-delay:.5s!important}.cf .rp.r3{animation-delay:1s!important}
+.cf .spk{opacity:0;transform-box:fill-box;transform-origin:center;animation:spk 2.8s ease-in infinite}
+.cf.talk .mouth{animation:mth .28s ease-in-out infinite}.cf.talk .rp{animation:rp 1.6s ease-out infinite}
+.cf.worry{--sk:#FF8A65}.cf.worry .brow{display:block}.cf.worry .halo{animation-duration:.9s}.cf.worry .wl,.cf.worry .wr{animation-duration:.08s}.cf.worry .rp{animation:rp 1s ease-out infinite}
+.cb{flex:1;min-width:0;background:rgba(19,27,46,.94);border:1px solid rgba(245,196,81,.3);border-radius:18px 18px 18px 4px;padding:10px 12px;color:var(--c);font-size:13.5px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:bin .35s ease-out both;margin-bottom:10px}
+.cx{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid #46527a;background:rgba(19,27,46,.9);color:var(--c);font:700 15px/1 'DM Sans';cursor:pointer;margin-bottom:10px}
+#cmp.bye .cf{animation:cout .7s ease-in forwards}#cmp.bye .cb,#cmp.bye .cx{opacity:0;transition:opacity .3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes flapL{from{transform:rotate(-24deg)}to{transform:rotate(12deg)}}
+@keyframes flapR{from{transform:rotate(24deg)}to{transform:rotate(-12deg)}}
+@keyframes halo{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes tg{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes rp{0%{transform:scale(.6);opacity:.7}100%{transform:scale(3);opacity:0}}
+@keyframes spk{0%{transform:translate(0,0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),-36px) scale(1);opacity:0}}
+@keyframes cin{from{opacity:0;transform:translate(-90px,50px) rotate(-30deg) scale(.3)}60%{opacity:1;transform:translate(8px,-6px) rotate(6deg) scale(1.08)}to{opacity:1;transform:none}}
+@keyframes cout{to{opacity:0;transform:translate(130px,-100px) rotate(25deg) scale(.3)}}
+@keyframes bin{from{opacity:0;transform:scale(.85) translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes mth{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.7)}}
+/* simulateur des boutons du téléphone */
+#hw{position:absolute;right:0;top:34%;z-index:36;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#hwp{display:flex;gap:4px;padding-right:6px}#hwp i{width:8px;height:8px;border-radius:50%;background:#3a4668}#hwp i.on{background:var(--l);box-shadow:0 0 8px var(--l)}
+.hwb{width:22px;height:78px;border:0;border-radius:6px 0 0 6px;background:linear-gradient(90deg,#46527a,#2a3558);color:#aab2c5;font:700 9px 'DM Sans';writing-mode:vertical-rl;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(245,196,81,.25);transition:transform .1s}
+.hwb.p,.hwb:active{background:var(--l);color:var(--n);transform:translateX(-4px)}
+/* faux appel */
+.fc{position:relative;width:110px;height:110px;margin:0 auto}.fc i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--l);animation:rp 1.8s ease-out infinite}.fc i:nth-child(2){animation-delay:.6s}.fc i:nth-child(3){animation-delay:1.2s}
+.fa{position:absolute;inset:14px;border-radius:50%;background:var(--n2);display:grid;place-items:center;font:700 38px 'Space Grotesk';color:var(--l)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div id="map"></div>
-  <header><div class="logo"><span class="dot"></span>Luciole<span class="tag" id="tg">Prototype</span></div><div class="hright"><div class="pill" id="pill">0</div><small id="attr">© Esri · OpenStreetMap</small></div></header>
-  <div id="diag" aria-hidden="true"></div>
+  <header><div class="logo"><span class="dot"></span>Luciole<span class="tag" id="tg">Prototype</span></div><div class="pill" id="pill">0</div></header>
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
-    <div class="chipbar"><button class="tb gold" id="demox" data-a="demox" style="display:none">Quitter la démo</button><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button></div>
+    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button><button class="tb" data-a="cmp">Compagnon</button></div>
     <div id="sg"></div>
   </div>
   <section class="sheet glass" id="s-trip"></section>
@@ -114,53 +143,43 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
     <button data-a="tab:prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
   </nav>
   <div id="sheetbg"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div id="cmp"></div>
+  <div id="hw" class="hide" role="group" aria-label="Simulateur des boutons du téléphone"><div id="hwp"><i></i><i></i><i></i></div><button class="hwb" data-a="hw:vol" aria-label="Bouton volume">VOLUME</button><button class="hwb" data-a="hw:pwr" aria-label="Bouton allumage">ALLUMAGE</button></div>
   <div id="ov" role="dialog" aria-modal="true"><div id="ovb"></div></div>
   <div id="guide" class="glass hide"><small id="gt" style="color:#F6F2E8;display:block;margin-bottom:8px"></small><div class="row"><button class="btn sm ghost" style="flex:0" data-a="gquit">Quitter</button><button class="btn sm" id="gn" data-a="gnext">Suivant</button></div></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="assets/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPES=['Rue mal éclairée','Travaux','Rue fermée','Attroupement','Harcèlement','Agression','Sol glissant','Passage risqué','Autre'];
 const SKINS={classique:['Classique','#F5C451',0],aurore:['Aurore','#FF8A65',150],neon:['Néon','#4DD0E1',300],argent:['Argent','#B0BEC5',500]};
-/* thèmes de carte : [nom, prix en Lumens, tuiles, filtre CSS, fond, couleur d'accent] ; le voile de couleur est dans TINT */
-/* fonds de carte libres : tuiles OpenStreetMap, aucune clé API. Le rendu de nuit vient d'un filtre CSS. */
-const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const DARK='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const LIGHT='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const A_OSM='© OpenStreetMap',A_ESRI='© Esri, HERE, Garmin, © OpenStreetMap';
+/* thèmes de carte : [nom, prix en Lumens, tuiles, filtre CSS, fond, couleur des rues du mode démo] */
+const CARTO='https://{s}.basemaps.cartocdn.com/';
 const THEMES={
-  nuit:['Nuit',0,DARK,'sepia(.5) hue-rotate(178deg) saturate(1.7) brightness(.86) contrast(1.06)','#0e1526','#26324f',A_ESRI],
-  neon:['Néon',0,DARK,'sepia(1) hue-rotate(148deg) saturate(4.5) brightness(.92) contrast(1.2)','#0a0f24','#1f6f86',A_ESRI],
-  retro:['Rétro',0,OSM,'sepia(.72) saturate(.85) brightness(.97) contrast(.95)','#e7d9b8','#c9b78d',A_OSM],
-  pastel:['Pastel',0,OSM,'saturate(.55) brightness(1.06) contrast(.9)','#eef0f7','#a9b3d1',A_OSM]};
-
+  nuit:['Nuit',0,CARTO+'dark_all/{z}/{x}/{y}{r}.png','none','#131B2E','#26324f'],
+  neon:['Néon',300,CARTO+'dark_all/{z}/{x}/{y}{r}.png','hue-rotate(150deg) saturate(2.4) brightness(1.2)','#0a0f24','#1f6f86'],
+  retro:['Rétro',300,CARTO+'rastertiles/voyager/{z}/{x}/{y}{r}.png','sepia(.85) saturate(.9) brightness(.92)','#e7d9b8','#c9b78d'],
+  pastel:['Pastel',300,CARTO+'light_all/{z}/{x}/{y}{r}.png','saturate(.6) brightness(1.04)','#eef0f7','#a9b3d1']};
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
-const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit','neon','retro','pastel'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:true,consent:null,fam:{sub:false},rep:70,rec:[],diag:false});
+const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[]});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
-st.demo=false; /* le mode démo se réactive à la demande, il ne bloque pas l'ouverture */
-/* mode diagnostic : ?diag=1 dans l'URL, ou l'interrupteur du profil */
-const DQ=/[?&]diag=(1|0)(\D|$)/.exec(location.search);if(DQ)st.diag=DQ[1]=='1';st.diag=!!st.diag;
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
 let tab='trip',mode='safe',cur=null,walk=null,P0=null,P1=null,pos=null,sug=[],sugQ='',sugW='',tm,trailL,SP=[];
 const sgc={};
-if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding:24px">Le moteur de carte (assets/leaflet.js) n’a pas pu être chargé.<br><br>Vérifie que le dossier assets/ est bien à côté de index.html. Le mode démo, lui, ne demande ni internet ni clé API.</p>';throw 0}
+if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding:24px">La carte ne se charge pas : vérifie ta connexion internet.<br><br>Astuce : ouvre la page une fois avec internet avant ta présentation. Le navigateur garde alors la carte en cache et le mode démo marche sans réseau.</p>';throw 0}
 
-/* carte : tuiles libres Esri / OpenStreetMap, aucune clé API */
+/* carte : tuiles CARTO (données OpenStreetMap), toute la France ; en mode démo, une ville fictive dessinée sans réseau */
 const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([46.6,2.4],6);
-const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map);
+L.control.attribution({position:'topright',prefix:false}).addTo(map);
+const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map),gG=L.layerGroup();
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
 const ffm=L.marker([46.6,2.4],{icon:ic('ff','',22),interactive:false,zIndexOffset:900});
 let tl=null;
-/* sur mobile, la barre d'adresse repliée change la hauteur visible : sans ce rappel, les points et les tuiles se décalent */
-let ivT=null;
-const remeasure=()=>{clearTimeout(ivT);ivT=setTimeout(()=>map.invalidateSize(),260)};
-addEventListener('resize',remeasure);addEventListener('orientationchange',remeasure);
-if(window.visualViewport)visualViewport.addEventListener('resize',remeasure);
 
 /* outils géo */
 const D=(a,b)=>{const k=111320,x=(a[1]-b[1])*Math.cos(a[0]*Math.PI/180)*k,y=(a[0]-b[0])*k;return Math.hypot(x,y)};
@@ -180,32 +199,29 @@ async function litChecker(qs){try{const all=qs.flat();if(qs[0].length*25>15000)r
   j.elements.forEach(x=>dens((x.geometry||[]).map(g=>[g.lat,g.lon])).forEach(g=>{if(g)(h[k(g[0],g[1])]=h[k(g[0],g[1])]||[]).push(g)}));
   return q=>{let c=0;q.forEach(p=>{const a=Math.floor(p[0]/3e-4),b=Math.floor(p[1]/4e-4);let ok=0;for(let i=-1;i<2&&!ok;i++)for(let m=-1;m<2&&!ok;m++)if((h[(a+i)+'_'+(b+m)]||[]).some(g=>D(g,p)<40))ok=1;c+=ok});return c/q.length}}catch(e){return null}}
 
-/* scénario de démonstration : le vrai trajet d'une élève, du lycée Jeanne d'Arc au 42 rue Mustel à Rouen.
-   Les deux tracés sont des itinéraires piétons réels ; les signalements, eux, sont simulés. */
+/* mode démo : une ville fictive en grille, des alertes et des SafePlaces prédéfinis. Aucun appel réseau. */
+const G=(i,j)=>[45.7640-i*.0012,4.8300+j*.0017];
+const gp=a=>a.map(([i,j])=>G(i,j));
+const dmAlerts=()=>[{lat:G(5,3)[0],lng:G(5,3)[1],t:0,n:4,ts:Date.now()-9e6},{lat:G(3,5)[0],lng:G(3,5)[1],t:1,n:3,ts:Date.now()-18e6}];
 const DM={
-  start:{n:"Lycée Jeanne d'Arc, Rouen",lat:49.44441,lng:1.10904},
-  end:{n:"42 rue Mustel, Rouen",lat:49.45059,lng:1.06974},
-  short:{d:3416,lit:.38,p:[[49.44401,1.10887],[49.44407,1.10827],[49.4441,1.10813],[49.44413,1.10814],[49.4443,1.10745],[49.44413,1.10731],[49.44443,1.10586],[49.44378,1.10566],[49.44351,1.10548],[49.44348,1.10544],[49.44354,1.10531],[49.44335,1.10503],[49.44313,1.10455],[49.4435,1.1034],[49.44344,1.10337],[49.44358,1.10266],[49.44363,1.10268],[49.44383,1.10163],[49.44379,1.10161],[49.44384,1.10142],[49.44403,1.10078],[49.44452,1.09951],[49.44451,1.09942],[49.44415,1.09926],[49.44415,1.09919],[49.44408,1.09909],[49.444,1.09879],[49.44395,1.09849],[49.4436,1.09834],[49.44469,1.09243],[49.44463,1.09241],[49.44471,1.09199],[49.44465,1.09196],[49.44563,1.08672],[49.44563,1.08655],[49.44582,1.08619],[49.44607,1.08604],[49.44613,1.08585],[49.44628,1.08474],[49.44748,1.08205],[49.44786,1.08102],[49.44766,1.08006],[49.44769,1.08004],[49.44768,1.07963],[49.44832,1.07807],[49.44767,1.07748],[49.44769,1.07741],[49.44766,1.07738],[49.4479,1.07675],[49.44797,1.07671],[49.44868,1.07552],[49.44911,1.0732],[49.44914,1.07322],[49.44915,1.07315],[49.44939,1.07333],[49.44943,1.07324],[49.45037,1.07054],[49.45057,1.06972]]},
-  safe:{d:3916,lit:.92,p:[[49.44401,1.10887],[49.44407,1.10827],[49.4441,1.10813],[49.44413,1.10814],[49.4443,1.10745],[49.4435,1.10683],[49.44254,1.1063],[49.4425,1.10615],[49.44234,1.10605],[49.44227,1.10607],[49.4421,1.10475],[49.44206,1.10337],[49.44202,1.10337],[49.44195,1.1031],[49.44196,1.10286],[49.44141,1.10287],[49.44134,1.10282],[49.44147,1.10193],[49.44143,1.10138],[49.44144,1.10038],[49.44153,1.09901],[49.44132,1.09887],[49.44164,1.09773],[49.44141,1.09699],[49.44109,1.09674],[49.44145,1.0956],[49.4417,1.09456],[49.44146,1.09438],[49.44178,1.09333],[49.44248,1.0907],[49.44244,1.09067],[49.44284,1.08914],[49.4429,1.08904],[49.44266,1.08874],[49.44276,1.08828],[49.44277,1.08803],[49.44293,1.08713],[49.44318,1.08621],[49.4423,1.08547],[49.44265,1.08494],[49.44274,1.08471],[49.44269,1.08467],[49.4428,1.08427],[49.44277,1.08424],[49.44418,1.07905],[49.44492,1.07976],[49.44517,1.07917],[49.44523,1.07922],[49.44645,1.07652],[49.4465,1.07635],[49.44703,1.07526],[49.44742,1.0738],[49.44752,1.07387],[49.44794,1.07235],[49.44801,1.07231],[49.44804,1.07223],[49.448,1.07212],[49.44804,1.07195],[49.44833,1.07103],[49.44839,1.07092],[49.44838,1.07082],[49.44871,1.06897],[49.45049,1.06972],[49.45053,1.06967],[49.45057,1.06972]]}
+  start:{n:'Place des Fêtes (démo)',lat:G(7,1)[0],lng:G(7,1)[1]},
+  end:{n:'Chez moi (démo)',lat:G(1,7)[0],lng:G(1,7)[1]},
+  short:gp([[7,1],[7,3],[5,3],[5,5],[3,5],[3,7],[1,7]]),
+  safe:gp([[7,1],[1,1],[0,1],[0,7],[1,7]]),
+  alerts:[],
+  sp:[{n:'Pharmacie de la Place',lat:G(6,1)[0],lng:G(6,1)[1]},{n:'Bar Le Phare',lat:G(2,1)[0],lng:G(2,1)[1]},{n:'Café des Quais',lat:G(0,4)[0],lng:G(0,4)[1]},{n:'Boulangerie Nocturne',lat:G(1,6)[0],lng:G(1,6)[1]}]
 };
-const dmAlerts=()=>[{lat:49.44444,lng:1.09376,t:0,n:4,ts:Date.now()-9e6},{lat:49.44681,lng:1.08354,t:4,n:3,ts:Date.now()-18e6}];
 DM.alerts=dmAlerts();
-const DMB=()=>L.latLngBounds(DM.short.p.concat(DM.safe.p));
+const DMB=()=>L.latLngBounds([G(-.5,-.5),G(8.5,8.5)]);
+function drawGrid(){gG.clearLayers();if(!st.demo){map.removeLayer(gG);return}
+  gG.addTo(map);const o={weight:6,className:'gridl',interactive:false,lineCap:'round'};
+  for(let i=0;i<=8;i++)L.polyline([G(i,-.5),G(i,8.5)],o).addTo(gG);
+  for(let j=0;j<=8;j++)L.polyline([G(-.5,j),G(8.5,j)],o).addTo(gG)}
 function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
   m.style.setProperty('--tf',T[3]);m.style.setProperty('--grid',T[5]);m.style.background=T[4];
   if(tl){map.removeLayer(tl);tl=null}
-  /* tuiles libres, sans clé API : Esri ou OpenStreetMap selon le thème, avec repli sur l'autre fournisseur */
-  tl=L.tileLayer(T[2],{maxZoom:19,maxNativeZoom:16,attribution:T[6]||A_OSM}).addTo(map);
-  /* si les tuiles ne répondent pas (réseau bloqué), repli sur un second fournisseur libre */
-  let te=0;tl.on('tileerror',()=>{
-    if(++te<4||tl._fb)return;tl._fb=1;map.removeLayer(tl);
-    const alt=T[2]===OSM?DARK:OSM;
-    tl=L.tileLayer(alt,{maxZoom:19,maxNativeZoom:16,attribution:alt===OSM?A_OSM:A_ESRI}).addTo(map);
-    if(alt===OSM)$('#map').style.setProperty('--tf','none');
-    toast('Fond de carte de secours (aucune clé nécessaire).');
-  });
-  const at=$('#attr');if(at)at.textContent=T[6]||A_OSM;
-}
+  if(!st.demo)tl=L.tileLayer(T[2],{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  drawGrid()}
 const allAl=()=>st.alerts.concat(st.demo?DM.alerts:[]);
 /* fiabilité d'une alerte : confirmations des marcheurs, moins l'âge. Sous 40 %, elle n'influence plus l'itinéraire. */
 const ageH=a=>(Date.now()-(a.ts||Date.now()))/36e5;
@@ -213,63 +229,35 @@ const rel=a=>Math.max(5,Math.min(99,Math.round(40+12*Math.min(a.n||0,4)+(a.me?5:
 const ago=a=>{const h=ageH(a);return h<1?'il y a '+Math.max(1,Math.round(h*60))+' min':'il y a '+Math.round(h)+' h'};
 const near=q=>allAl().filter(a=>rel(a)>=40&&q.some(p=>D(p,[a.lat,a.lng])<40));
 function demoCur(){const mk=(w,lit)=>{let d=0;for(let i=1;i<w.length;i++)d+=D(w[i-1],w[i]);const q=dens(w);return{d,p:w,q,lit,near:near(q)}};
-  return{short:mk(DM.short.p,DM.short.lit),safe:mk(DM.safe.p,DM.safe.lit),n:2}}
+  return{short:mk(DM.short,.41),safe:mk(DM.safe,.93),n:2}}
 
 /* SafePlaces : pharmacies, bars, cafés, restaurants ouverts (OSM) ; en démo, une liste fixe */
-async function spFetch(lat,lng,r){
+async function spFetch(lat,lng,r){if(st.demo)return DM.sp;
   try{const j=await ovp(`[out:json][timeout:15];node["amenity"~"^(pharmacy|cafe|bar|pub|restaurant)$"]["name"](around:${r},${lat},${lng});out 40;`);
     return j.elements.map(x=>({n:x.tags.name,lat:x.lat,lng:x.lon}))}catch(e){return null}}
 async function loadSP(){if(!cur)return;const q=cur.short.q,mid=q[Math.floor(q.length/2)],s=await spFetch(mid[0],mid[1],Math.min(1500,Math.round(cur.short.d/2)+300));if(s){SP=s;drawSP()}}
-function drawSP(){gS.clearLayers();if(!SP.length)return;
-  /* on n'affiche que les refuges vraiment proches du trajet : au-delà, la carte devient illisible */
-  const ref=cur?(cur[mode].q[Math.floor(cur[mode].q.length/2)]):map.getCenter();
-  SP.map(s=>({s,d:D([s.lat,s.lng],[ref.lat??ref[0],ref.lng??ref[1]])})).sort((a,b)=>a.d-b.d).slice(0,5)
-    .forEach(({s})=>L.marker([s.lat,s.lng],{icon:ic('sp',SHIELD,24)}).bindTooltip(esc(s.n)).addTo(gS))}
+function drawSP(){gS.clearLayers();SP.forEach(s=>L.marker([s.lat,s.lng],{icon:ic('sp',SHIELD,26)}).bindTooltip(esc(s.n)).addTo(gS))}
 function nearestSP(p){let b=null,bd=1e9;SP.forEach(s=>{const d=D([p.lat,p.lng],[s.lat,s.lng]);if(d<bd){bd=d;b=s}});return b?{...b,d:Math.round(bd)}:null}
 
 /* calcul du trajet le plus rassurant parmi les itinéraires piétons possibles */
 async function plan(){if(!P1)return;if(tab!='trip')A.tab('trip');$('#s-trip').classList.remove('min');
   if(!P0){toast('Choisis un départ ou touche « Ma position ».');$('#from').focus();return}
   cur=null;$('#s-trip').innerHTML='<p>Calcul des itinéraires…</p>'+acts();
-  if(st.demo){cur=demoCur();mode='safe';drawRoutes();SP=[];loadSP();renderTrip();fitRoutes(L.latLngBounds(cur.safe.q.concat(cur.short.q)));return}
+  if(st.demo){cur=demoCur();mode='safe';map.fitBounds(L.latLngBounds(cur.safe.q.concat(cur.short.q)),{padding:[70,70]});drawRoutes();SP=[];loadSP();renderTrip();return}
   try{const rs=(await routes(P0,P1)).map(r=>({...r,q:dens(r.p)}));const chk=await litChecker(rs.map(r=>r.q));
     rs.forEach(r=>{r.lit=chk?chk(r.q):null;r.near=near(r.q)});
     if(rs.every(r=>r.lit!=null&&r.lit<.05))rs.forEach(r=>r.lit=null);
     /* un détour de plus de 30 % n'est jamais proposé */
     const ok=rs.filter(r=>r.d<=rs[0].d*1.3),
       sc=r=>(r.lit==null?.5:r.lit)*100-r.near.length*30-(r.d/rs[0].d-1)*40,best=ok.reduce((a,b)=>sc(b)>sc(a)?b:a);
-    cur={short:rs[0],safe:best,n:rs.length};mode='safe';drawRoutes();loadSP();renderTrip();fitRoutes(L.latLngBounds(best.q))}
+    cur={short:rs[0],safe:best,n:rs.length};mode='safe';map.fitBounds(L.latLngBounds(best.q),{padding:[70,70]});drawRoutes();loadSP();renderTrip()}
   catch(e){cur=null;gR.clearLayers();$('#s-trip').innerHTML='<p>Impossible de calculer ce trajet. Vérifie ta connexion et les adresses.</p><button class="btn ghost" data-a="demo" style="width:100%;margin-top:10px">Passer en mode démo</button>'+acts()}}
-/* cadrage : le trajet doit rester visible entre la recherche en haut et la feuille en bas */
-const fitRoutes=b=>{const sr=$('#search').getBoundingClientRect(),sh=$('#s-trip').getBoundingClientRect(),
-    top=Math.round(sr.bottom+14),bottom=Math.round(Math.max(40,window.innerHeight-sh.top+14));
-  map.fitBounds(b,{paddingTopLeft:[30,top],paddingBottomRight:[30,bottom],maxZoom:16})};
 function drawRoutes(){gR.clearLayers();if(!cur)return;const on=cur[mode],off=cur[mode=='safe'?'short':'safe'];
   if(off!==on)L.polyline(off.q,{color:'#8892aa',weight:4,dashArray:'1 9',lineCap:'round',opacity:.75}).addTo(gR);
-  L.polyline(on.q,{color:'#131B2E',weight:11,opacity:.75,lineCap:'round'}).addTo(gR);
-  L.polyline(on.q,{color:'#F5C451',weight:16,opacity:.28}).addTo(gR);L.polyline(on.q,{color:'#F5C451',weight:6,lineCap:'round',className:'glow'}).addTo(gR);
+  L.polyline(on.q,{color:'#131B2E',weight:9,opacity:.45,lineCap:'round'}).addTo(gR);
+  L.polyline(on.q,{color:'#F5C451',weight:15,opacity:.2}).addTo(gR);L.polyline(on.q,{color:'#F5C451',weight:5,lineCap:'round',className:'glow'}).addTo(gR);
   L.marker(on.q[on.q.length-1],{icon:ic('hm','',20),interactive:false}).addTo(gR)}
 function drawAlerts(){gA.clearLayers();allAl().forEach((a,i)=>L.marker([a.lat,a.lng],{icon:ic('am','!',28,rel(a)<60?'opacity:.6':'')}).on('click',()=>A.al(i)).addTo(gA))}
-
-/* mode diagnostic discret : affiche le zoom courant et l'écart en pixels entre chaque point affiché
-   et la position que la carte lui donne. Un écart qui reste à 0 px au zoom veut dire que les points suivent bien le tracé. */
-let dgT=null;
-const dgPoints=()=>{const o=[];[gR,gA,gS,gM,gW].forEach(g=>g.eachLayer(l=>{if(l.getLatLng&&l._icon&&l._icon.isConnected)o.push(l)}));return o};
-function dgPlace(){const el=$('#diag');
-  /* sous la barre de recherche, au-dessus de la carte ; la feuille passe devant (z-index plus haut) */
-  el.style.left='12px';el.style.bottom='auto';el.style.top='16px';
-  const sr=$('#search');
-  if(sr&&getComputedStyle(sr).display!='none'){const ap=$('#app').getBoundingClientRect(),r=sr.getBoundingClientRect();
-    el.style.top=Math.round(r.bottom-ap.top+8)+'px'}}
-function diagTick(){const el=$('#diag');if(!el)return;if(!st.diag||tab!='trip'){el.style.display='none';return}
-  const cr=map.getContainer().getBoundingClientRect(),mk=dgPoints();let max=0;
-  mk.forEach(l=>{const p=map.latLngToContainerPoint(l.getLatLng()),r=l._icon.getBoundingClientRect(),
-    g=Math.hypot(r.left+r.width/2-cr.left-p.x,r.top+r.height/2-cr.top-p.y);if(g>max)max=g});
-  el.style.display='block';dgPlace();
-  el.textContent=`zoom ${map.getZoom().toFixed(1).replace('.',',')} · écart ${max.toFixed(1).replace('.',',')} px · ${mk.length} pts`}
-function diagSet(on,quiet){st.diag=!!on;save();clearInterval(dgT);if(st.diag)dgT=setInterval(diagTick,350);diagTick();
-  if(!quiet)toast(st.diag?'Mode diagnostic activé : zoom et écart des points affichés sous la recherche.':'Mode diagnostic désactivé.')}
-map.on('zoomend moveend',()=>{if(st.diag)diagTick()});
 function drawMe(){gM.clearLayers();st.walks.forEach(w=>{L.polyline(w,{color:'#F5C451',weight:12,opacity:.18}).addTo(gM);L.polyline(w,{color:'#F5C451',weight:3,className:'glow'}).addTo(gM)})}
 
 /* écrans */
@@ -282,27 +270,27 @@ function renderTrip(){
   const av=cur.short.near.filter(a=>!cur.safe.near.includes(a)).length;
   $('#s-trip').innerHTML=`<div class="seg"><button class="${mode=='safe'?'on':''}" data-a="mode:safe">Le plus rassurant</button><button class="${mode=='short'?'on':''}" data-a="mode:short">Le plus court</button></div>
   <div class="big">${min>=60?Math.floor(min/60)+' h '+String(min%60).padStart(2,'0'):min+' min'}</div><p>${fmt((r.d/1000).toFixed(1))} km · arrivée à ${hh}</p>
-  <div class="chips"><span class="chip">${r.lit==null?'Éclairage : données partielles':Math.round(r.lit*100)+' % de rues éclairées'}</span>${mode=='safe'?`<span class="chip">${av} alerte${av>1?'s':''} évitée${av>1?'s':''}</span>`:''}<span class="chip">${r.near.length} alerte${r.near.length>1?'s':''} sur le trajet</span></div>
+  <div class="chips"><span class="chip">${r.lit==null?'Éclairage : données partielles':Math.round(r.lit*100)+' % de rues éclairées'}</span><span class="chip">${av} alerte${av>1?'s':''} évitée${av>1?'s':''}</span><span class="chip">${r.near.length} alerte${r.near.length>1?'s':''} sur le trajet</span></div>
   ${st.share&&st.proches.length?`<div class="live"><i></i>${names()} ${st.proches.length>1?'suivent':'suit'} ton trajet en direct (simulation)</div>`:''}
   ${walk?'<p>Trajet en cours (démo accélérée)…</p>':''}${acts()}
   <a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${P0.lat},${P0.lng}&destination=${P1.lat},${P1.lng}&travelmode=walking">Ouvrir dans Google Maps</a>
   <p style="margin-top:8px;font-size:11px">Luciole t’aide, mais ne remplace pas les secours : en danger, appelle le 17 ou le 112.</p>`}
 function renderMe(){const q=new Set(st.walks.flat().map(p=>Math.round(p[0]*200)+'_'+Math.round(p[1]*140)));
   $('#s-me').innerHTML=`<h3>Ma carte révélée</h3><p>Chaque rue parcourue s’illumine.</p>
-  <div class="chipbar" style="margin:10px 0">${Object.entries(THEMES).map(([k,[n,p]])=>`<button class="tb ${st.theme==k?'on':''}" data-a="theme:${k}">${n}</button>`).join('')}</div>
+  <div class="chipbar" style="margin:10px 0">${Object.entries(THEMES).map(([k,[n,p]])=>`<button class="tb ${st.theme==k?'on':''}" data-a="theme:${k}">${n}${st.themes.includes(k)?'':' · '+p}</button>`).join('')}</div>
   <div class="stats"><div><b>${fmt(st.km.toFixed(1))}</b><small>km marchés</small></div><div><b>${q.size}</b><small>quartiers révélés</small></div><div><b>${st.alerts.filter(a=>a.me).length}</b><small>alertes signalées</small></div></div>
   ${st.walks.length?'':'<p>Termine un trajet pour illuminer ta première rue.</p>'}<button class="btn" style="width:100%;margin-top:8px" data-a="wrapped">Voir mon Luciole Wrapped</button>`}
 function renderLum(){const d=st.day;
   $('#s-lum').innerHTML=`<h2>Mes Lumens</h2><div class="card dark"><div class="big" style="color:var(--l)">${st.lum}</div><div class="bar"><b style="width:${d.l/20*100}%"></b></div><small>${d.l} sur 20 gagnés aujourd’hui · ${d.s} pas</small></div>
   <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>par 1 000 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+2</b><br><small>alerte confirmée</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div>
   ${chHtml()}<div class="card"><h3>Boutique</h3><small>7 000 pas par jour rapportent environ 7 Lumens par jour (210 par mois). Un objet à 300 Lumens, c’est donc environ 6 semaines de marche, ou quelques euros avec un pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
-  ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':'Essayer'}</button>`).join('')}
+  ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':p+' Lumens'+hint(p)}</button>`).join('')}
   <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'200 Lumens'+hint(200)}</button>
   <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>950 Lumens${hint(950)}</button></div></div>
   <div class="card"><h3>Payer avec son temps ou son argent</h3><div class="grid"><button class="tile" data-a="pack:500:2,99"><b>500</b><br>2,99 €</button><button class="tile" data-a="pack:1200:5,99"><b>1 200</b><br>5,99 €</button><button class="tile" data-a="pack:3000:12,99"><b>3 000</b><br>12,99 €</button></div><p class="muted" style="margin-top:8px">Prototype : les achats sont simulés.</p></div>`}
 function renderProf(){
   $('#s-prof').innerHTML=`<h2>Mon profil</h2><small>Tes proches voient ton trajet en direct (simulation).</small>
-  <div class="card"><h3>Mes proches</h3>${st.proches.map((p,i)=>`<div class="item">${esc(p)}<button class="btn sm ghost light" style="flex:0" data-a="rm:${i}">Retirer</button></div>`).join('')||'<small>Aucun proche pour l’instant. Ajoute quelqu’un pour partager ton trajet.</small>'}
+  <div class="card"><h3>Mes proches (3 maximum)</h3>${st.proches.map((p,i)=>`<div class="item">${esc(p)}<button class="btn sm ghost light" style="flex:0" data-a="rm:${i}">Retirer</button></div>`).join('')||'<small>Aucun proche pour l’instant. Ajoute quelqu’un pour partager ton trajet.</small>'}
   <div class="row" style="margin-top:10px"><input class="in" id="np" placeholder="Prénom" maxlength="20" aria-label="Prénom du proche"><button class="btn sm" style="flex:0" data-a="add">Ajouter</button></div>
   <label class="t"><input type="checkbox" id="sh" ${st.share?'checked':''}> Partager mon trajet en direct</label></div>
   <div class="card"><h3>Mon domicile</h3>${st.home?`<div class="item"><span>${esc(st.home.n)}</span><button class="btn sm ghost light" style="flex:0" data-a="homeclr">Retirer</button></div>`:'<small>Pour le raccourci « Rentrer chez moi ». Gardé uniquement sur cet appareil.</small>'}
@@ -312,11 +300,10 @@ function renderProf(){
   <div class="item"><small>${st.refs} ami${st.refs>1?'s':''} parrainé${st.refs>1?'s':''}</small><button class="btn sm" style="flex:0;white-space:nowrap" data-a="refsim">Simuler une inscription</button></div></div>
   <div class="card dark"><h3>Luciole+</h3><p>3,99 €/mois ou 29,99 €/an : skins exclusifs, Lumens doublés, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>6,99 €/mois pour 5 comptes : tableau de bord parents, trajets récurrents, arrivées notifiées.</p><p style="margin-top:10px;color:var(--l)">Toutes les fonctions de sécurité restent gratuites.</p></div>
   ${profExtra()}
-  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Scénario de démonstration : lycée Jeanne d'Arc → 42 rue Mustel, Rouen</label></div>
-  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dg" ${st.diag?'checked':''}> Mode diagnostic : zoom et écart des points en haut de la carte</label></div>
+  <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : ville fictive, marche sans internet</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
 const RN={trip:renderTrip,me:renderMe,lum:renderLum,prof:renderProf};
-function refresh(){$('#pill').textContent=st.lum+' ●';const dx=$('#demox');if(dx)dx.style.display=st.demo?'':'none';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();if(st.diag)diagTick();save()}
+function refresh(){$('#pill').textContent=st.lum+' ●';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();cmpPlace();$('#hw').classList.toggle('hide',!st.disc.sim);save()}
 
 /* interface */
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
@@ -325,7 +312,7 @@ const close=()=>$('#sheetbg').style.display='none';
 $('#sheetbg').addEventListener('click',e=>{if(e.target.id=='sheetbg')close()});
 function addSteps(n){const b=Math.floor(st.steps/1000);st.steps+=n;st.day.s+=n;const g=Math.max(0,Math.min(Math.floor(st.steps/1000)-b,20-st.day.l));st.day.l+=g;st.lum+=g;return g}
 const curPos=()=>walk?ffm.getLatLng():pos?{lat:pos[0],lng:pos[1]}:cur?{lat:cur.safe.q[0][0],lng:cur.safe.q[0][1]}:map.getCenter();
-function stopWalk(){walk=null;if(trailL){gW.removeLayer(trailL);trailL=null}}
+function stopWalk(){cmpClear();walk=null;if(trailL){gW.removeLayer(trailL);trailL=null}}
 function locate(){if(!navigator.geolocation)return toast('Géolocalisation indisponible : tape une adresse de départ.');
   navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];P0={lat:pos[0],lng:pos[1]};$('#from').value='Ma position';ffm.setLatLng(pos).addTo(gW);map.setView(pos,15);plan()},
   ()=>toast('Position refusée : tape une adresse de départ.'),{enableHighAccuracy:true,timeout:10000})}
@@ -333,7 +320,7 @@ function showSug(w,list,q){sug=list;sugW=w;sugQ=q;$('#sg').innerHTML=list.map((x
 /* recherche d'adresse : 1 s après la dernière frappe, ou tout de suite avec Entrée (Nominatim interdit l'autocomplétion rapide) */
 function suggest(w,now){const q=$('#'+w).value.trim(),nq=q.normalize('NFD').replace(/[̀-ͯ]/g,'');clearTimeout(tm);
   const hb=w=='to'&&nq.length>2&&/^(rentr|chez|maison|domicile)/i.test(nq)&&(st.demo||st.home)?[{...(st.demo?DM.end:st.home),n:'Rentrer chez moi'}]:[];
-  if(st.demo){showSug(w,hb.concat(q?[{...DM.end,n:'42 rue Mustel, Rouen'},{...DM.start,n:"Lycée Jeanne d'Arc, Rouen"}]:[]),q);return}
+  if(st.demo){showSug(w,hb.concat(q?[{...DM.end,n:'Chez moi (démo)'},{...DM.start,n:'Place des Fêtes (démo)'}]:[]),q);return}
   if(q.length<4){showSug(w,hb,q);return}
   const run=async()=>{try{const r=sgc[q]||(sgc[q]=await geo(q));showSug(w,hb.concat(r),q);if(!r.length&&!hb.length)$('#sg').innerHTML='<p style="padding:8px">Aucune adresse trouvée.</p>'}catch(e){toast('Recherche d’adresse impossible : vérifie ta connexion.')}};
   now?run():tm=setTimeout(run,1000)}
@@ -341,16 +328,16 @@ function setDemo(on){st.demo=on;stopWalk();cur=null;P0=P1=null;SP=[];sug=[];gR.c
   applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.setView([46.6,2.4],6);refresh()}
 
 /* marche animée sur l’itinéraire choisi */
-function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/10000);const i=Math.floor(w.prog*(q.length-1));
+function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/10000);cmpProg(w.prog,w.r);const i=Math.floor(w.prog*(q.length-1));
   ffm.setLatLng(q[i]);map.panTo(q[i],{animate:false});if(trailL)trailL.setLatLngs(q.slice(0,i+1));
   if(w.prog<1)requestAnimationFrame(tick);else arrive()}
 function arrive(){const r=walk.r,steps=Math.round(r.d/.75);st.km+=r.d/1000;st.walks.push(r.q.filter((_,i)=>i%4==0||i==r.q.length-1));if(st.walks.length>30)st.walks.shift();
-  const g=addSteps(steps);st.day.w++;chk();stopWalk();pos?ffm.setLatLng(pos):gW.removeLayer(ffm);refresh();
+  const g=addSteps(steps);st.day.w++;chk();stopWalk();cmpArrive();pos?ffm.setLatLng(pos):gW.removeLayer(ffm);refresh();
   sheet(`<h2>Bien arrivée !</h2><p>${st.share&&st.proches.length?names()+(st.proches.length>1?' sont prévenus':' est prévenu(e)')+' (simulation).':'Trajet terminé.'}</p><div class="card dark" style="text-align:center"><div class="big" style="color:var(--l)">+${g} Lumen${g>1?'s':''}</div><small>${steps} pas · plafond de 20 Lumens par jour</small></div><button class="btn" data-a="close">Super</button>`)}
 
 /* ---------- écrans superposés ---------- */
 const ovOpen=(h,keep)=>{const o=$('#ov'),y=o.scrollTop;$('#ovb').innerHTML=h;o.classList.add('on');o.scrollTop=keep?y:0};
-const ovClose=()=>{clearInterval(famT);famT=null;$('#ov').classList.remove('on')};
+const ovClose=()=>{clearInterval(famT);famT=null;clearInterval(fcT);$('#ov').classList.remove('on')};
 const ovTop=t=>`<div class="row" style="align-items:center;justify-content:space-between;margin-bottom:14px"><h2>${t}</h2><button class="btn sm ghost" style="flex:0" data-a="ovx">Fermer</button></div>`;
 
 /* ---------- introduction en 3 étapes + consentement RGPD ---------- */
@@ -430,7 +417,7 @@ function netView(){ovOpen(ovTop('Effet de réseau')+`<p>Plus il y a de signaleme
 /* ---------- trajets récurrents (Pack Famille) et réglages du profil ---------- */
 let recDays=[1,2,3,4,5];const DN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const hhmm=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
-function profExtra(){return`<div class="card"><h3>Ta fiabilité de signaleur</h3><div class="item" style="border:0;padding:0"><span>Score</span><b>${st.rep} %</b></div><div class="bar"><b style="width:${st.rep}%"></b></div><small>Elle monte quand d’autres marcheurs confirment tes signalements. Les alertes peu fiables influencent moins les itinéraires.</small></div>
+function profExtra(){return discCard()+cmpCard()+`<div class="card"><h3>Ta fiabilité de signaleur</h3><div class="item" style="border:0;padding:0"><span>Score</span><b>${st.rep} %</b></div><div class="bar"><b style="width:${st.rep}%"></b></div><small>Elle monte quand d’autres marcheurs confirment tes signalements. Les alertes peu fiables influencent moins les itinéraires.</small></div>
   <div class="card"><h3>Pack Famille</h3><small>Suis en direct le trajet de tes enfants.</small><button class="btn" style="width:100%;margin:10px 0 16px" data-a="fam">Ouvrir l’espace parents</button><h3>Trajets récurrents</h3><small>Aperçu du tableau de bord parents, avec notification d’arrivée (simulation).</small>
   ${st.rec.map((r,i)=>`<div class="item"><span><b>${esc(r.who)}</b> · ${esc(r.n)}<br><small>${r.days.map(d=>DN[d]).join(', ')} à ${esc(r.time)} · ${r.arr?'arrivé(e) à '+r.arr+', parent notifié':'en attente'}</small></span><span style="display:flex;gap:6px"><button class="btn sm ghost light" style="flex:0;white-space:nowrap" data-a="recarr:${i}">Arrivée</button><button class="btn sm ghost light" style="flex:0" aria-label="Supprimer" data-a="recrm:${i}">×</button></span></div>`).join('')}
   <div class="row" style="margin-top:10px"><input class="in" id="rn" placeholder="Trajet (ex. Collège → maison)" maxlength="30" aria-label="Nom du trajet"></div>
@@ -444,13 +431,15 @@ function profExtra(){return`<div class="card"><h3>Ta fiabilité de signaleur</h3
 let gi=-1;
 const endWalk=()=>{if(walk){stopWalk();gW.removeLayer(ffm)}};
 const GS=[
-  ['1/7 · Léa sort du lycée Jeanne d’Arc et rentre au 42 rue Mustel. Luciole propose le trajet le plus rassurant : un peu plus long, mais par des rues éclairées et passantes.',async()=>{A.tab('trip');setDemo(true);DM.alerts=dmAlerts();P0=DM.start;P1=DM.end;$('#from').value="Lycée Jeanne d'Arc";$('#to').value='42 rue Mustel';await plan()}],
-  ['2/7 · Le trajet le plus court croise 2 alertes (rue mal éclairée, harcèlement). Luciole les évite : Google Maps ne le sait pas.',async()=>{mode='short';drawRoutes();renderTrip()}],
-  ['3/7 · Un marcheur signale un attroupement sur le trajet le plus court : l’itinéraire s’adapte pour tout le monde.',async()=>{DM.alerts.push({lat:49.44532,lng:1.08838,t:3,n:1,ts:Date.now()});st.lum+=5;st.day.r++;chk();toast('Signalement envoyé : +5 Lumens (simulation)');await plan()}],
-  ['4/7 · Léa marche : ses proches la suivent en direct (simulation) et chaque pas lui rapporte des Lumens.',async()=>{A.go()}],
-  ['5/7 · Les Lumens se dépensent en skins, thèmes de carte ou café offert, et les défis du jour donnent une raison de revenir.',async()=>{endWalk();A.tab('lum')}],
-  ['6/7 · Plus il y a de signalements dans un quartier, plus les trajets sont fiables : c’est l’effet de réseau. Glisse le curseur.',async()=>{netView()}],
-  ['7/7 · Et ce sont les villes qui paient : un tableau de bord anonymisé des zones à traiter en priorité.',async()=>{b2b()}]];
+  ['1/9 · Léa sort de soirée et tape « Rentrer chez moi ». Luciole propose le trajet le plus rassurant : un peu plus long, mais par des rues éclairées et passantes.',async()=>{A.tab('trip');setDemo(true);DM.alerts=dmAlerts();P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';await plan()}],
+  ['2/9 · Le trajet le plus court croise 2 alertes (rue mal éclairée, travaux). Luciole les évite : Google Maps ne le sait pas.',async()=>{mode='short';drawRoutes();renderTrip()}],
+  ['3/9 · Un marcheur signale un attroupement sur le trajet le plus court : l’itinéraire s’adapte pour tout le monde.',async()=>{DM.alerts.push({lat:G(7,2)[0],lng:G(7,2)[1],t:3,n:1,ts:Date.now()});st.lum+=5;st.day.r++;chk();toast('Signalement envoyé : +5 Lumens (simulation)');await plan()}],
+  ['4/9 · Léa marche avec Luciole, son compagnon virtuel : elle la rassure, repère une pharmacie ouverte et demande « Tout va bien ? ». Réponds « Oui » dans la bulle.',async()=>{cmpStart(true);A.go()}],
+  ['5/9 · Danger ? 3 pressions rapides sur les boutons volume ou allumage envoient la position aux proches (3 maximum), sans rien afficher. Ici, c’est simulé avec les boutons de droite.',async()=>{endWalk();cmpOff();A.tab('trip');st.disc.sim=true;refresh();await demoPress()}],
+  ['6/9 · Les Lumens se dépensent en skins, thèmes de carte ou café offert, et les défis du jour donnent une raison de revenir.',async()=>{endWalk();A.tab('lum')}],
+  ['7/9 · Plus il y a de signalements dans un quartier, plus les trajets sont fiables : c’est l’effet de réseau. Glisse le curseur.',async()=>{netView()}],
+  ['8/9 · Et ce sont les villes qui paient : un tableau de bord anonymisé des zones à traiter en priorité.',async()=>{b2b()}],
+  ['9/9 · Pour les familles : le Pack Famille, avec la position des enfants en direct pendant leurs trajets.',async()=>{st.fam.sub=true;famView()}]];
 
 /* ---------- espace parents (Pack Famille) : suivi en direct, simulé ---------- */
 let famT=null,famK=null,famF=[];
@@ -485,26 +474,105 @@ function famView(){famInit();
     <small style="display:block;margin-top:10px">Données fictives de démonstration. Dans la vraie appli, la position vient du téléphone de l’enfant, avec son accord.</small>`);
   famDraw();clearInterval(famT);famT=setInterval(famTick,1000)}
 
+/* ---------- alerte discrète : 3 pressions sur les boutons (simulées dans le navigateur) ---------- */
+let hwT=[],hwR=null,fcT=null;
+const pips=n=>document.querySelectorAll('#hwp i').forEach((x,i)=>x.classList.toggle('on',i<n));
+function press(k,el){const n=Date.now();hwT=hwT.filter(t=>n-t<2000);hwT.push(n);
+  try{if(el){el.classList.add('p');setTimeout(()=>el.classList.remove('p'),140)}}catch(e){}
+  try{navigator.vibrate&&st.disc.vib&&navigator.vibrate(25)}catch(e){}
+  const c=hwT.length;pips(c);clearTimeout(hwR);
+  if(c>=3){hwT=[];hwR=setTimeout(()=>pips(0),900);if(st.disc.on)discAlert('boutons');else toast('Alerte discrète désactivée : active-la dans Profil.')}
+  else hwR=setTimeout(()=>{hwT=[];pips(0)},2000)}
+const demoPress=async()=>{for(const k of['vol','pwr','vol']){press(k,document.querySelector('[data-a="hw:'+k+'"]'));await new Promise(r=>setTimeout(r,450))}};
+const alertMsg=e=>'Alerte Luciole : j’ai besoin d’aide. Voici ma position en direct : https://www.google.com/maps?q='+e.lat+','+e.lng;
+function discAlert(src){const cs=st.proches.slice(0,3),p=curPos();
+  try{navigator.vibrate&&st.disc.vib&&navigator.vibrate([180,90,180])}catch(e){}
+  if(!cs.length){if(st.disc.sim||src!='boutons')toast('Aucun proche enregistré : ajoute-en dans Profil.');return}
+  const e={ts:Date.now(),t:hhmm(),to:cs.slice(),lat:+Number(p.lat).toFixed(5),lng:+Number(p.lng).toFixed(5),src,state:'live'};
+  st.disc.log.unshift(e);st.disc.log=st.disc.log.slice(0,10);save();
+  const dot=$('.logo .dot');dot.style.background='#5be28a';dot.style.boxShadow='0 0 0 4px rgba(91,226,138,.25),0 0 16px #5be28a';
+  setTimeout(()=>{dot.style.background='';dot.style.boxShadow=''},3000);
+  if(st.disc.sim)sheet(`<h3>Ce que reçoivent tes proches</h3><small>Simulation : dans la vraie appli, rien ne s’affiche sur ton écran, seule une vibration te confirme l’envoi.</small>${cs.map(n=>`<div class="card" style="margin:8px 0"><small>À ${esc(n)}</small><p style="color:var(--n);margin-top:4px">${esc(alertMsg(e))}</p></div>`).join('')}<small>Position partagée en continu jusqu’à ce que tu dises être en sécurité.</small><button class="btn" data-a="close" style="width:100%;margin-top:12px">Fermer</button>`);
+  else if(src!='boutons')toast('Tes proches ont reçu ta position (simulation).');
+  if(tab=='prof')refresh()}
+function discCard(){const d=st.disc;return`<div class="card"><h3>Alerte discrète</h3><small>3 pressions rapides sur les boutons d’allumage ou de volume envoient ta position à tes proches (3 maximum), sans rien afficher à l’écran.</small>
+  <label class="t"><input type="checkbox" id="d1" ${d.on?'checked':''}> Activer l’alerte discrète</label>
+  <label class="t"><input type="checkbox" id="d2" ${d.vib?'checked':''}> Confirmer par une vibration</label>
+  <label class="t"><input type="checkbox" id="d3" ${d.sim?'checked':''}> Afficher le simulateur de boutons (démo)</label>
+  <small>Un navigateur ne peut pas lire les vrais boutons du téléphone : c’est la version mobile native qui s’en chargera. Ici, utilise les deux boutons qui apparaissent sur le bord droit de l’écran.</small>
+  ${d.log.length?`<h3 style="margin-top:14px">Journal des alertes</h3>${d.log.map((e,i)=>`<div class="item"><span><b>${e.t}</b> · ${e.to.map(esc).join(', ')}<br><small>${e.state=='live'?'Position partagée en direct (simulation)':e.state=='safe'?'Terminée : tu as dit être en sécurité':'Fausse alerte signalée'}</small></span>${e.state=='live'?`<span style="display:flex;gap:6px;flex-direction:column"><button class="btn sm ghost light" data-a="dsafe:${i}">En sécurité</button><button class="btn sm ghost light" data-a="dfalse:${i}">Fausse alerte</button></span>`:''}</div>`).join('')}`:''}</div>`}
+const cmpCard=()=>`<div class="card"><h3>Compagnon virtuel</h3><small>Luciole t’accompagne pendant ton trajet : elle te rassure, repère les lieux ouverts et vérifie que tout va bien.</small>
+  <label class="t"><input type="checkbox" id="cv" ${st.cmp.voice?'checked':''}> Voix (écouteurs conseillés)</label>
+  <label class="t"><input type="checkbox" id="ca" ${st.cmp.auto?'checked':''}> Lancer automatiquement à chaque trajet</label>
+  <div class="row"><button class="btn sm" data-a="cmp">Faire apparaître Luciole</button><button class="btn sm ghost light" data-a="fakecall">Faux appel</button></div></div>`;
+
+/* ---------- compagnon virtuel : une luciole animée qui parle ---------- */
+const CF=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="cg"><stop offset="0" style="stop-color:var(--sk);stop-opacity:.85"/><stop offset=".55" style="stop-color:var(--sk);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sk);stop-opacity:0"/></radialGradient></defs>
+<circle class="halo" cx="50" cy="62" r="46" fill="url(#cg)"/>
+<circle class="rp" cx="50" cy="66" r="12" fill="none" style="stroke:var(--sk)" stroke-width="2"/><circle class="rp r2" cx="50" cy="66" r="12" fill="none" style="stroke:var(--sk)" stroke-width="2"/><circle class="rp r3" cx="50" cy="66" r="12" fill="none" style="stroke:var(--sk)" stroke-width="2"/>
+<g class="wl"><ellipse cx="34" cy="40" rx="17" ry="7" transform="rotate(-28 34 40)" fill="#dfe9ff" fill-opacity=".5" stroke="#fff" stroke-opacity=".65" stroke-width=".8"/></g>
+<g class="wr"><ellipse cx="66" cy="40" rx="17" ry="7" transform="rotate(28 66 40)" fill="#dfe9ff" fill-opacity=".5" stroke="#fff" stroke-opacity=".65" stroke-width=".8"/></g>
+<ellipse cx="50" cy="64" rx="9" ry="13" fill="#262c47"/><circle class="tail" cx="50" cy="74" r="8" style="fill:var(--sk)"/>
+<circle cx="50" cy="50" r="8" fill="#2f3756"/><circle cx="50" cy="40" r="11" fill="#39426a"/>
+<path d="M45 30 q-4 -9 -11 -11 M55 30 q4 -9 11 -11" fill="none" stroke="#8e98b2" stroke-width="1.6" stroke-linecap="round"/>
+<circle class="tip" cx="34" cy="19" r="2" style="fill:var(--sk)"/><circle class="tip" cx="66" cy="19" r="2" style="fill:var(--sk)"/>
+<ellipse class="eye" cx="45.5" cy="40" rx="2.3" ry="3.2" fill="#F6F2E8"/><ellipse class="eye" cx="54.5" cy="40" rx="2.3" ry="3.2" fill="#F6F2E8"/>
+<path class="brow" d="M42 34 L48 36 M58 34 L52 36" stroke="#F6F2E8" stroke-width="1.6" stroke-linecap="round"/>
+<path class="mouth" d="M46 46 q4 3 8 0" fill="none" stroke="#F6F2E8" stroke-width="1.6" stroke-linecap="round"/>
+<circle class="spk" cx="40" cy="80" r="1.6" style="fill:var(--sk);--dx:-10px"/><circle class="spk" cx="58" cy="82" r="1.4" style="fill:var(--sk);--dx:8px;animation-delay:.7s"/><circle class="spk" cx="48" cy="84" r="1.8" style="fill:var(--sk);--dx:-3px;animation-delay:1.4s"/><circle class="spk" cx="62" cy="78" r="1.2" style="fill:var(--sk);--dx:12px;animation-delay:2s"/></svg>`;
+const TIPS=['Reste sur les rues passantes et garde ton téléphone en main.','Si quelque chose te met mal à l’aise, entre dans un commerce ouvert : je te montre les plus proches.','Tu peux envoyer une alerte discrète avec 3 pressions rapides sur les boutons du téléphone.','Je ne te juge jamais : si tu veux un faux appel, dis-le-moi.'];
+let cmpOn=false,cmpTy=null,cmpS={f:{},ci:null,cd:null,t:0};
+function cmpPlace(){try{const c=$('#cmp');if(!cmpOn||tab!='trip'){c.classList.remove('on');return}const s=$('#s-trip');c.style.bottom=($('#app').clientHeight-s.offsetTop+8)+'px';c.classList.add('on')}catch(e){}}
+function cmpStart(quiet){if(cmpOn){if(!quiet)cmpSay(TIPS[cmpS.t++%TIPS.length]);return}
+  cmpOn=true;cmpS={f:{},ci:null,cd:null,t:0};const c=$('#cmp');c.classList.remove('bye');
+  c.innerHTML=`<button class="cf" id="cf" data-a="cmptip" aria-label="Luciole, ton compagnon : touche pour un conseil">${CF}</button><div class="cb" id="cb" role="status" aria-live="polite"><span id="cbt"></span><div class="row" id="cbb" style="margin-top:8px;flex-wrap:wrap"></div></div><button class="cx" data-a="cmpoff" aria-label="Fermer le compagnon">×</button>`;
+  cmpPlace();if(!quiet)cmpSay('Salut, je suis Luciole ! Je reste avec toi pendant ton trajet.',{btns:[['Faux appel','fakecall',1],['Voix','cmpvoice',1]]})}
+function cmpOff(anim){clearInterval(cmpTy);cmpClear();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const fin=()=>{cmpOn=false;const c=$('#cmp');c.classList.remove('on','bye');c.innerHTML=''};
+  if(anim&&cmpOn){$('#cmp').classList.add('bye');setTimeout(fin,700)}else fin()}
+function cmpClear(){clearTimeout(cmpS.ci);clearTimeout(cmpS.cd);cmpS.ci=cmpS.cd=null}
+function cmpSay(t,o={}){if(!cmpOn)return;const cf=$('#cf'),tx=$('#cbt'),bb=$('#cbb'),bub=$('#cb');if(!cf||!tx)return;
+  clearInterval(cmpTy);cf.classList.remove('worry','talk');if(o.mood=='worry')cf.classList.add('worry');
+  bb.innerHTML='';bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
+  try{if(st.cmp.voice&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}}catch(e){}
+  const fin=()=>{tx.textContent=t;bb.innerHTML=(o.btns||[]).map(([l,a,g])=>`<button class="btn sm${g?' ghost':''}" style="flex:0 0 auto" data-a="${a}">${l}</button>`).join('');cf.classList.remove('talk');cmpPlace()};
+  if(typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches){fin();return}
+  cf.classList.add('talk');tx.textContent='';let i=0;cmpTy=setInterval(()=>{tx.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(cmpTy);fin()}},24)}
+function cmpWalk(r){cmpStart(true);cmpS.f={};cmpClear();cmpSay('C’est parti ! '+Math.round(r.d/80)+' min de marche. Je t’éclaire.')}
+function cmpProg(p,r){if(!cmpOn)return;const f=cmpS.f;
+  if(p>.2&&!f.a){f.a=1;cmpSay(r.lit==null?'Je n’ai pas toutes les données d’éclairage ici : reste sur les rues passantes.':'Bonne nouvelle : '+Math.round(r.lit*100)+' % du trajet est éclairé.')}
+  else if(p>.4&&!f.b){f.b=1;const s=nearestSP(curPos());cmpSay(s&&s.d<900?'Au cas où : '+s.n+' est ouvert à '+s.d+' m.':'Je surveille les alertes autour de toi.')}
+  else if(p>.6&&!f.c){f.c=1;cmpCheck()}
+  else if(p>.85&&!f.d&&!cmpS.ci&&!cmpS.cd){f.d=1;cmpSay('Plus que quelques pas. Tu gères !')}}
+function cmpCheck(){cmpSay('Tout va bien ?',{btns:[['Oui, tout va bien','cmpok'],['J’ai besoin d’aide','cmpno',1]]});
+  cmpS.ci=setTimeout(()=>{cmpS.ci=null;cmpSay('Je n’ai pas de réponse. Je préviens tes proches dans 5 secondes…',{mood:'worry',btns:[['Annuler','cmpcancel']]});
+    cmpS.cd=setTimeout(()=>{cmpS.cd=null;discAlert('compagnon');cmpSay('C’est fait : tes proches ont ta position. Je reste avec toi.',{mood:'worry'})},5000)},12000)}
+function cmpArrive(){if(!cmpOn)return;cmpClear();cmpSay('Tu es arrivée, bravo ! Je repars faire la luciole.');setTimeout(()=>cmpOff(true),5000)}
+
+/* ---------- faux appel ---------- */
+function fakeCall(){const n=st.proches[0]||'Maman';
+  ovOpen(`<div style="text-align:center;padding-top:14vh"><div class="fc"><i></i><i></i><i></i><div class="fa">${esc(n.charAt(0).toUpperCase())}</div></div><h2 style="margin-top:28px">${esc(n)}</h2><p id="fcs">Appel entrant…</p><div class="row" id="fcb" style="margin-top:40px"><button class="btn alert" data-a="fcend">Refuser</button><button class="btn" style="background:#3fbf72" data-a="fcans">Décrocher</button></div></div>`);
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}}
+
 const A={
   tab(t){tab=t;$('#s-me').classList.remove('min');$('#app').classList.toggle('pg',t=='lum'||t=='prof');$('#search').classList.toggle('hide',t!='trip');$('#s-trip').classList.toggle('hide',t!='trip');$('#s-me').classList.toggle('hide',t!='me');
     ['lum','prof'].forEach(x=>$('#s-'+x).classList.toggle('on',x==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a=='tab:'+t));
     t=='trip'?(map.addLayer(gR),map.addLayer(gA),map.addLayer(gS)):(map.removeLayer(gR),map.removeLayer(gA),map.removeLayer(gS));
     if(t=='me'){drawMe();map.addLayer(gM);const a=st.walks.flat();if(a.length)map.fitBounds(L.latLngBounds(a),{padding:[60,60],maxZoom:16})}else map.removeLayer(gM);
     map.invalidateSize();refresh()},
-  loc(){if(st.demo){P0=DM.start;$('#from').value="Lycée Jeanne d'Arc";return plan()}locate()},
-  home(){if(st.demo){P0=DM.start;P1=DM.end;$('#from').value="Lycée Jeanne d'Arc";$('#to').value='42 rue Mustel';$('#sg').innerHTML='';return plan()}
+  loc(){if(st.demo){P0=DM.start;$('#from').value='Ma position (démo)';return plan()}locate()},
+  home(){if(st.demo){P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';$('#sg').innerHTML='';return plan()}
     if(!st.home){toast('Enregistre d’abord ton domicile dans le profil.');return A.tab('prof')}
     P1=st.home;$('#to').value='Chez moi';$('#sg').innerHTML='';if(P0)return plan();locate()},
   homeset(){const v=$('#hm').value.trim();if(!v)return toast('Écris ton adresse.');
     if(st.demo){st.home=DM.end;refresh();return toast('Domicile de démo enregistré.')}
     geo(v).then(r=>{if(!r.length)return toast('Adresse introuvable.');st.home={...r[0],n:r[0].n.split(',').slice(0,3).join(',')};refresh();toast('Domicile enregistré.')}).catch(()=>toast('Recherche impossible : vérifie ta connexion.'))},
   homeclr(){st.home=null;refresh()},
-  demox(){setDemo(false);toast('Carte réelle : recherche une adresse ou touche « Ma position ».')},
-  demo(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value="Lycée Jeanne d'Arc";$('#to').value='42 rue Mustel';plan()},
+  demo(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';plan()},
   pickp(w,j){const x=sug[+j];if(!x)return;$('#'+w).value=x.n=='Rentrer chez moi'?'Chez moi':x.n.split(',').slice(0,2).join(',');w=='from'?P0=x:P1=x;$('#sg').innerHTML='';sug=[];if(!P0&&pos)P0={lat:pos[0],lng:pos[1]};plan()},
   mode(m){if(walk)return toast('Arrête le trajet pour changer d’itinéraire.');mode=m;drawRoutes();renderTrip()},
   go(){if(walk){stopWalk();refresh();return}
-    const r=cur[mode];walk={r,prog:0,t0:performance.now()};ffm.setLatLng(r.q[0]).addTo(gW);map.setView(r.q[0],17);
+    const r=cur[mode];walk={r,prog:0,t0:performance.now()};if(cmpOn||st.cmp.auto)cmpWalk(r);ffm.setLatLng(r.q[0]).addTo(gW);map.setView(r.q[0],17);
     if(st.trail)trailL=L.polyline([],{color:SKINS[st.skin][1],weight:4,dashArray:'1 8',lineCap:'round'}).addTo(gW);refresh();requestAnimationFrame(tick)},
   close,
   report(){window._pick=-1;sheet(`<h3>Ce que tu as vu</h3><small>À moins de 30 m de ta position</small><div class="grid" style="margin:12px 0">${TYPES.map((t,j)=>`<button class="tile" data-a="pick:${j}">${t}</button>`).join('')}</div><label class="t"><input type="checkbox" checked> Rester anonyme</label><button class="btn" data-a="send">Envoyer le signalement</button><p class="muted" style="margin-top:8px;color:var(--t)">+5 Lumens dès que d’autres marcheurs le confirment.</p>`)},
@@ -527,7 +595,7 @@ const A={
     el.innerHTML=s?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${p.lat},${p.lng}&destination=${s.lat},${s.lng}&travelmode=walking">SafePlace la plus proche : ${esc(s.n)} · ${s.d} m</a>`
       :`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacie/@${p.lat},${p.lng},17z">Pharmacies et commerces ouverts autour de moi</a>`},
   buy(k,p){p=+p;if(st.owned.includes(k)){st.skin=k;return refresh()}if(st.lum<p)return toast(lack(p-st.lum));st.lum-=p;st.owned.push(k);st.skin=k;refresh();toast('Skin débloqué !')},
-  theme(k){const T=THEMES[k];if(!T)return;st.theme=k;applyTheme();refresh();toast('Thème '+T[0]+' appliqué à la carte.')},
+  theme(k){const T=THEMES[k];if(!T)return;if(!st.themes.includes(k)){if(st.lum<T[1])return toast(lack(T[1]-st.lum));st.lum-=T[1];st.themes.push(k);toast('Thème débloqué !')}st.theme=k;applyTheme();refresh()},
   trail(){if(!st.owned.includes('trail')){if(st.lum<200)return toast(lack(200-st.lum));st.lum-=200;st.owned.push('trail')}st.trail=!st.trail;refresh()},
   cafe(){if(st.lum<950)return toast(lack(950-st.lum));st.lum-=950;refresh();sheet(`<h2>Un café offert</h2><p style="color:var(--t)">Montre ce code chez ton partenaire :</p><div class="big" style="text-align:center;margin:12px 0">LUCI-${Math.floor(1000+Math.random()*9000)}</div><button class="btn" data-a="close">Merci</button>`)},
   pack(n,pr){st.lum+=+n;refresh();toast('Achat simulé ('+pr+' €) : +'+n+' Lumens')},
@@ -556,24 +624,39 @@ const A={
   guide(){$('#guide').classList.remove('hide');$('#app').classList.add('gd');gi=-1;ovClose();A.gnext()},
   async gnext(){gi++;if(gi>=GS.length)return A.gquit();ovClose();close();$('#gt').textContent=GS[gi][0];$('#gn').textContent=gi==GS.length-1?'Terminer':'Suivant';await GS[gi][1]()},
   gquit(){gi=-1;$('#guide').classList.add('hide');$('#app').classList.remove('gd');ovClose();close();endWalk();A.tab('trip')},
+  hw(k,el){press(k,el)},
+  dsafe(i){const e=st.disc.log[+i];if(!e)return;e.state='safe';refresh();toast('Tes proches savent que tu es en sécurité (simulation).')},
+  dfalse(i){const e=st.disc.log[+i];if(!e)return;e.state='false';refresh();toast('Message de fausse alerte envoyé (simulation).')},
+  cmp(){if(tab!='trip')A.tab('trip');cmpStart()},
+  cmptip(){cmpSay(TIPS[cmpS.t++%TIPS.length])},
+  cmpoff(){cmpOff(true)},
+  cmpvoice(){st.cmp.voice=!st.cmp.voice;save();cmpSay(st.cmp.voice?'Voix activée. Je te parle dans les écouteurs.':'Voix coupée.')},
+  cmpok(){cmpClear();cmpSay('Super ! Je reste avec toi jusqu’au bout.')},
+  cmpno(){cmpClear();cmpSay('Je suis là. Que veux-tu faire ?',{mood:'worry',btns:[['Alerter mes proches','cmpalert'],['Faux appel','fakecall',1],['Appeler le 17','cmpcall',1]]})},
+  cmpalert(){cmpClear();discAlert('compagnon');cmpSay('Tes proches ont ta position. Je ne te lâche pas.',{mood:'worry'})},
+  cmpcall(){location.href='tel:17'},
+  cmpcancel(){cmpClear();cmpSay('D’accord, j’annule. Dis-moi si tu as besoin de moi.')},
+  fakecall(){fakeCall()},
+  fcans(){clearInterval(fcT);let s=0;$('#fcs').textContent='En communication · 00:00';$('#fcb').innerHTML='<button class="btn alert" data-a="fcend">Raccrocher</button>';fcT=setInterval(()=>{s++;$('#fcs').textContent='En communication · 0'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)},
+  fcend(){ovClose()},
   fam(){famView()},
   famsub(){st.fam.sub=true;save();famView();toast('Pack Famille activé (essai simulé)')},
   famunsub(){if(confirm('Résilier le Pack Famille (simulation) ?')){st.fam.sub=false;save();famView()}},
   fampause(i){const k=famK[+i];if(!k||k.arr)return toast('Ce trajet est terminé.');k.paused=!k.paused;famF.push({t:hhmm(),m:k.n+(k.paused?' a mis le partage en pause':' a repris le partage')});famDraw()},
   famcall(i){toast('Appel vers '+famK[+i].n+' (simulation)')},
-  add(){const v=$('#np').value.trim();if(!v)return toast('Écris un prénom.');st.proches.push(v);refresh()},
+  add(){const v=$('#np').value.trim();if(st.proches.length>=3)return toast('3 proches maximum : retire-en un pour en ajouter.');if(!v)return toast('Écris un prénom.');st.proches.push(v);refresh()},
   rm(i){st.proches.splice(+i,1);refresh()},
-  reset(){if(confirm('Remettre la démo à zéro ?')){const d=st.demo,o=st.onb,c=st.consent,g=st.diag;st=fresh();st.onb=o;st.consent=c;st.diag=g;setDemo(d);if(g)diagSet(true,true)}}
+  reset(){if(confirm('Remettre la démo à zéro ?')){const d=st.demo,o=st.onb,c=st.consent;st=fresh();st.onb=o;st.consent=c;setDemo(d)}}
 };
-document.addEventListener('click',e=>{const sh=e.target.classList&&e.target.classList.contains('sheet')?e.target:null;if(sh&&e.offsetY<30){sh.classList.toggle('min');return}const t=e.target.closest('[data-a]');if(!t)return;const[a,...x]=t.dataset.a.split(':');A[a]&&A[a](...x,t)});
+document.addEventListener('click',e=>{const sh=e.target.classList&&e.target.classList.contains('sheet')?e.target:null;if(sh&&e.offsetY<30){sh.classList.toggle('min');cmpPlace();return}const t=e.target.closest('[data-a]');if(!t)return;const[a,...x]=t.dataset.a.split(':');A[a]&&A[a](...x,t)});
 document.addEventListener('input',e=>{if(e.target.id=='from'||e.target.id=='to')suggest(e.target.id);if(e.target.id=='nr')netUpd(+e.target.value)});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&(id=='from'||id=='to')){
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
-document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='dg')diagSet(e.target.checked);if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
+document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='d1'){st.disc.on=e.target.checked;save()}if(e.target.id=='d2'){st.disc.vib=e.target.checked;save()}if(e.target.id=='d3'){st.disc.sim=e.target.checked;refresh()}if(e.target.id=='cv'){st.cmp.voice=e.target.checked;save()}if(e.target.id=='ca'){st.cmp.auto=e.target.checked;save()}if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
+document.addEventListener('keydown',e=>{if(e.key=='AudioVolumeUp'||e.key=='AudioVolumeDown')press('vol')});
 applyTheme();if(st.demo)map.fitBounds(DMB(),{padding:[20,20]});
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
 refresh();
-if(st.diag)diagSet(true,true);
 if(!st.onb)onb(0);
 </script>
 </body>
