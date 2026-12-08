@@ -120,6 +120,8 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
 .fc{position:relative;width:110px;height:110px;margin:0 auto}.fc i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--l);animation:rp 1.8s ease-out infinite}.fc i:nth-child(2){animation-delay:.6s}.fc i:nth-child(3){animation-delay:1.2s}
 .fa{position:absolute;inset:14px;border-radius:50%;background:var(--n2);display:grid;place-items:center;font:700 38px 'Space Grotesk';color:var(--l)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.frlbl{font:700 9px 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#c9b98a;background:rgba(19,27,46,.72);border:1px solid rgba(245,196,81,.3);border-radius:99px;padding:2px 6px;text-align:center;white-space:nowrap}
+.frlbl.on{color:#131B2E;background:#F5C451;border-color:#F5C451}
 </style>
 </head>
 <body>
@@ -129,7 +131,7 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
-    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button><button class="tb" data-a="cmp">Compagnon</button><button class="tb" data-a="thm">Thèmes</button></div>
+    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button><button class="tb" data-a="cmp">Compagnon</button><button class="tb" data-a="fr">France</button><button class="tb" data-a="thm">Thèmes</button></div>
     <div id="sg"></div>
   </div>
   <section class="sheet glass" id="s-trip"></section>
@@ -204,27 +206,32 @@ async function litChecker(qs){try{const all=qs.flat();if(qs[0].length*25>15000)r
   return q=>{let c=0;q.forEach(p=>{const a=Math.floor(p[0]/3e-4),b=Math.floor(p[1]/4e-4);let ok=0;for(let i=-1;i<2&&!ok;i++)for(let m=-1;m<2&&!ok;m++)if((h[(a+i)+'_'+(b+m)]||[]).some(g=>D(g,p)<40))ok=1;c+=ok});return c/q.length}}catch(e){return null}}
 
 /* mode démo : une ville fictive en grille, des alertes et des SafePlaces prédéfinis. Aucun appel réseau. */
-const G=(i,j)=>[45.7640-i*.0012,4.8300+j*.0017];
-const gp=a=>a.map(([i,j])=>G(i,j));
-const dmAlerts=()=>[{lat:G(5,3)[0],lng:G(5,3)[1],t:0,n:4,ts:Date.now()-9e6},{lat:G(3,5)[0],lng:G(3,5)[1],t:1,n:3,ts:Date.now()-18e6}];
+/* trajet de démonstration : vrai parcours piéton à Rouen, du lycée Jeanne d'Arc au 42 rue Mustel.
+   Les deux tracés sont embarqués (aucun appel réseau), alertes et lieux utiles sont simulés. */
 const DM={
-  start:{n:'Place des Fêtes (démo)',lat:G(7,1)[0],lng:G(7,1)[1]},
-  end:{n:'Chez moi (démo)',lat:G(1,7)[0],lng:G(1,7)[1]},
-  short:gp([[7,1],[7,3],[5,3],[5,5],[3,5],[3,7],[1,7]]),
-  safe:gp([[7,1],[1,1],[0,1],[0,7],[1,7]]),
+  start:{n:'Lycée Jeanne d’Arc, Rouen',lat:49.44440,lng:1.10904},
+  end:{n:'42 rue Mustel, Rouen',lat:49.45059,lng:1.06974},
+  short:[[49.44401,1.10887],[49.44407,1.10827],[49.4441,1.10813],[49.44413,1.10814],[49.4443,1.10745],[49.44413,1.10731],[49.44443,1.10586],[49.44422,1.10577],[49.44378,1.10566],[49.44351,1.10548],[49.44348,1.10544],[49.44354,1.10531],[49.44335,1.10503],[49.44313,1.10455],[49.4435,1.1034],[49.44344,1.10337],[49.44358,1.10266],[49.44363,1.10268],[49.44383,1.10163],[49.44379,1.10161],[49.44384,1.10142],[49.44403,1.10078],[49.44452,1.09951],[49.44451,1.09942],[49.44415,1.09926],[49.44415,1.09919],[49.44408,1.09909],[49.444,1.09879],[49.44395,1.09849],[49.4436,1.09837],[49.4436,1.09834],[49.44469,1.09243],[49.44463,1.09241],[49.44471,1.09199],[49.44465,1.09196],[49.44563,1.08672],[49.44563,1.08655],[49.44582,1.08619],[49.44607,1.08604],[49.44613,1.08585],[49.44619,1.08525],[49.44628,1.08474],[49.44748,1.08205],[49.44786,1.08102],[49.44766,1.08006],[49.44769,1.08004],[49.44767,1.07996],[49.4477,1.07967],[49.44768,1.07963],[49.44832,1.07807],[49.44767,1.07748],[49.44769,1.07741],[49.44766,1.07738],[49.4479,1.07675],[49.44797,1.07671],[49.44854,1.0758],[49.44868,1.07552],[49.44911,1.0732],[49.44914,1.07322],[49.44915,1.07315],[49.44939,1.07333],[49.44943,1.07324],[49.45037,1.07054],[49.45057,1.06972]],
+  safe:[[49.44401,1.10887],[49.44407,1.10827],[49.4441,1.10813],[49.44413,1.10814],[49.4443,1.10745],[49.4435,1.10683],[49.44254,1.1063],[49.4425,1.10615],[49.44235,1.10608],[49.44234,1.10605],[49.44227,1.10607],[49.4421,1.10475],[49.44206,1.10337],[49.44202,1.10337],[49.44195,1.1031],[49.44196,1.10286],[49.44141,1.10287],[49.44134,1.10282],[49.44147,1.10193],[49.44143,1.10138],[49.44144,1.10038],[49.44153,1.09901],[49.44132,1.09887],[49.44192,1.09671],[49.44206,1.09632],[49.44242,1.09507],[49.44199,1.09476],[49.4429,1.09118],[49.44296,1.09121],[49.44299,1.09099],[49.44358,1.08865],[49.44351,1.08861],[49.44343,1.0885],[49.44347,1.0883],[49.44346,1.08814],[49.44322,1.08784],[49.44321,1.08769],[49.44406,1.08558],[49.44409,1.08548],[49.44405,1.08546],[49.44415,1.08511],[49.4442,1.08511],[49.4454,1.08217],[49.44487,1.08164],[49.44491,1.08151],[49.4451,1.08106],[49.44512,1.08107],[49.44641,1.07789],[49.44649,1.07776],[49.44685,1.0781],[49.44728,1.07714],[49.44763,1.07744],[49.4479,1.07675],[49.44797,1.07671],[49.44863,1.07563],[49.44873,1.07534],[49.44911,1.0732],[49.44914,1.07322],[49.44915,1.07315],[49.44939,1.07333],[49.44943,1.07324],[49.45037,1.07054],[49.45057,1.06972]],
   alerts:[],
-  sp:[{n:'Pharmacie de la Place',lat:G(6,1)[0],lng:G(6,1)[1]},{n:'Bar Le Phare',lat:G(2,1)[0],lng:G(2,1)[1]},{n:'Café des Quais',lat:G(0,4)[0],lng:G(0,4)[1]},{n:'Boulangerie Nocturne',lat:G(1,6)[0],lng:G(1,6)[1]}]
+  sp:[{n:'Pharmacie du Mont',lat:49.44490,lng:1.10620},{n:'Café Saint-Marc',lat:49.44320,lng:1.09860},{n:'Boulangerie des Coteaux',lat:49.44900,lng:1.07840},{n:'Tabac Saint-Vivien',lat:49.45010,lng:1.07230}]
 };
+const dmAlerts=()=>[{lat:49.44360,lng:1.10050,t:0,n:4,ts:Date.now()-9e6},{lat:49.44690,lng:1.08400,t:1,n:3,ts:Date.now()-18e6},{lat:49.44980,lng:1.07510,t:2,n:2,ts:Date.now()-3e6}];
 DM.alerts=dmAlerts();
-const DMB=()=>L.latLngBounds([G(-.5,-.5),G(8.5,8.5)]);
-function drawGrid(){gG.clearLayers();if(!st.demo){map.removeLayer(gG);return}
-  gG.addTo(map);const o={weight:6,className:'gridl',interactive:false,lineCap:'round'};
-  for(let i=0;i<=8;i++)L.polyline([G(i,-.5),G(i,8.5)],o).addTo(gG);
-  for(let j=0;j<=8;j++)L.polyline([G(-.5,j),G(8.5,j)],o).addTo(gG)}
+const DMB=()=>L.latLngBounds(DM.short.concat(DM.safe));
+/* contour de la France métropolitaine : rend le pays lisible même sur un fond très sombre */
+const FR_OUT=[[42.837,-0.321],[42.8,-0.393],[42.825,-0.51],[42.778,-0.551],[42.891,-0.725],[42.967,-0.752],[42.954,-0.946],[43.045,-1.264],[43.069,-1.309],[43.118,-1.28],[43.091,-1.346],[43.028,-1.355],[43.046,-1.441],[43.092,-1.471],[43.127,-1.415],[43.253,-1.383],[43.293,-1.505],[43.252,-1.609],[43.301,-1.623],[43.296,-1.73],[43.351,-1.787],[43.433,-1.601],[43.62,-1.46],[44.13,-1.316],[44.547,-1.259],[44.64,-1.204],[44.649,-1.017],[44.775,-1.166],[44.632,-1.262],[45.47,-1.157],[45.562,-1.091],[45.348,-0.804],[45.079,-0.683],[45.015,-0.609],[45.042,-0.591],[45.127,-0.668],[45.46,-0.802],[45.706,-1.237],[45.782,-1.243],[45.805,-1.132],[45.862,-1.153],[45.872,-1.101],[45.95,-1.064],[45.991,-1.099],[46.011,-1.053],[46.127,-1.129],[46.166,-1.224],[46.261,-1.111],[46.31,-1.129],[46.316,-1.202],[46.267,-1.207],[46.495,-1.814],[46.609,-1.856],[46.818,-2.141],[46.89,-2.155],[47.029,-1.98],[47.094,-2.053],[47.131,-2.227],[47.166,-2.167],[47.268,-2.17],[47.236,-2.302],[47.285,-2.514],[47.375,-2.559],[47.425,-2.451],[47.457,-2.499],[47.512,-2.466],[47.539,-2.652],[47.496,-2.681],[47.486,-2.795],[47.543,-2.913],[47.552,-2.734],[47.636,-2.755],[47.57,-3.123],[47.482,-3.094],[47.474,-3.129],[47.58,-3.14],[47.641,-3.21],[47.723,-3.126],[47.735,-3.176],[47.645,-3.215],[47.729,-3.349],[47.695,-3.453],[47.758,-3.521],[47.849,-3.523],[47.763,-3.539],[47.796,-3.851],[47.905,-3.979],[47.854,-3.978],[47.876,-4.175],[47.801,-4.183],[47.796,-4.362],[47.857,-4.35],[47.963,-4.423],[48.062,-4.716],[48.105,-4.286],[48.195,-4.303],[48.238,-4.463],[48.168,-4.554],[48.241,-4.545],[48.261,-4.606],[48.339,-4.553],[48.284,-4.535],[48.296,-4.223],[48.327,-4.442],[48.398,-4.425],[48.329,-4.772],[48.413,-4.795],[48.556,-4.731],[48.677,-4.35],[48.648,-4.224],[48.726,-3.983],[48.653,-3.949],[48.627,-3.846],[48.701,-3.821],[48.67,-3.581],[48.823,-3.541],[48.801,-3.398],[48.866,-3.22],[48.822,-3.014],[48.788,-3.045],[48.754,-2.929],[48.721,-2.945],[48.506,-2.698],[48.65,-2.468],[48.674,-2.315],[48.62,-2.337],[48.644,-2.264],[48.579,-2.205],[48.639,-2.111],[48.623,-2.03],[48.535,-1.972],[48.652,-2.026],[48.694,-1.938],[48.695,-1.849],[48.647,-1.872],[48.603,-1.774],[48.628,-1.444],[48.651,-1.393],[48.735,-1.56],[48.838,-1.605],[48.931,-1.543],[49.079,-1.609],[49.233,-1.589],[49.214,-1.632],[49.372,-1.807],[49.54,-1.886],[49.619,-1.845],[49.674,-1.946],[49.726,-1.942],[49.646,-1.625],[49.695,-1.268],[49.609,-1.229],[49.539,-1.306],[49.356,-1.12],[49.395,-0.939],[49.282,-0.226],[49.326,-0.001],[49.403,0.13],[49.441,0.339],[49.506,0.07],[49.706,0.192],[49.85,0.573],[49.973,1.206],[50.11,1.454],[50.215,1.548],[50.183,1.684],[50.283,1.538],[50.35,1.551],[50.352,1.642],[50.398,1.556],[50.537,1.585],[50.535,1.619],[50.7,1.561],[50.763,1.604],[50.872,1.584],[50.955,1.781],[51.088,2.546],[50.946,2.633],[50.919,2.59],[50.813,2.635],[50.813,2.718],[50.717,2.813],[50.694,2.898],[50.772,3.022],[50.782,3.152],[50.701,3.258],[50.528,3.287],[50.497,3.607],[50.303,3.71],[50.351,3.747],[50.357,4.027],[50.274,4.124],[50.273,4.208],[50.135,4.127],[50.135,4.197],[50.08,4.228],[50.02,4.136],[49.956,4.196],[49.947,4.51],[49.997,4.675],[50.069,4.683],[50.136,4.762],[50.152,4.88],[49.97,4.79],[49.91,4.889],[49.792,4.855],[49.799,4.999],[49.693,5.166],[49.697,5.267],[49.655,5.332],[49.614,5.312],[49.593,5.431],[49.497,5.471],[49.563,5.774],[49.491,5.972],[49.451,5.983],[49.51,6.256],[49.418,6.554],[49.345,6.568],[49.164,6.739],[49.151,6.835],[49.211,6.835],[49.222,6.935],[49.19,7.034],[49.113,7.054],[49.117,7.283],[49.184,7.445],[49.054,7.635],[49.058,7.935],[48.967,8.233],[48.81,8.096],[48.641,7.84],[48.336,7.745],[48.12,7.577],[48.03,7.572],[47.972,7.622],[47.703,7.514],[47.577,7.585],[47.432,7.381],[47.422,7.246],[47.503,7.13],[47.492,6.986],[47.452,6.999],[47.358,6.879],[47.344,7.062],[47.288,6.943],[47.244,6.955],[47.039,6.7],[46.929,6.433],[46.788,6.459],[46.576,6.111],[46.545,6.156],[46.416,6.064],[46.368,6.17],[46.285,6.103],[46.251,6.124],[46.197,5.964],[46.132,5.956],[46.158,6.175],[46.244,6.31],[46.277,6.238],[46.366,6.304],[46.34,6.39],[46.405,6.513],[46.38,6.806],[46.355,6.771],[46.283,6.865],[46.139,6.797],[46.123,6.898],[46.052,6.873],[46.05,6.952],[45.924,7.044],[45.847,6.94],[45.836,6.819],[45.725,6.808],[45.64,7.001],[45.504,7.0],[45.407,7.184],[45.329,7.114],[45.257,7.138],[45.21,7.067],[45.101,6.627],[45.021,6.672],[45.016,6.743],[44.906,6.751],[44.839,7.007],[44.714,7.066],[44.681,7.077],[44.67,6.957],[44.573,6.932],[44.529,6.854],[44.439,6.937],[44.361,6.887],[44.236,7.008],[44.118,7.358],[44.174,7.685],[44.065,7.714],[43.862,7.495],[43.788,7.53],[43.654,7.158],[43.559,7.122],[43.535,6.952],[43.429,6.892],[43.406,6.734],[43.345,6.71],[43.277,6.584],[43.266,6.697],[43.161,6.62],[43.188,6.556],[43.149,6.405],[43.089,6.366],[43.116,6.208],[43.028,6.157],[43.078,6.126],[43.124,5.921],[43.049,5.829],[43.107,5.814],[43.187,5.653],[43.215,5.341],[43.245,5.373],[43.357,5.324],[43.329,5.038],[43.433,4.931],[43.406,4.864],[43.333,4.855],[43.346,4.662],[43.372,4.563],[43.443,4.562],[43.46,4.23],[43.489,4.127],[43.554,4.101],[43.54,3.969],[43.272,3.51],[43.284,3.387],[43.229,3.263],[43.069,3.093],[42.96,3.043],[42.626,3.037],[42.537,3.057],[42.515,3.138],[42.436,3.174],[42.482,2.947],[42.405,2.674],[42.341,2.672],[42.34,2.483],[42.438,2.257],[42.362,1.986],[42.454,1.935],[42.493,1.731],[42.574,1.786],[42.611,1.738],[42.656,1.549],[42.604,1.44],[42.716,1.358],[42.711,1.162],[42.772,1.107],[42.861,0.708],[42.783,0.645],[42.69,0.671],[42.723,0.36],[42.675,0.293],[42.737,0.176],[42.693,-0.06],[42.797,-0.16],[42.837,-0.321]];
+function drawGrid(){gG.clearLayers();
+  if(map.getZoom()>7){map.removeLayer(gG);return}
+  gG.addTo(map);
+  L.polygon(FR_OUT,{color:'#F5C451',weight:1.1,opacity:.5,fillColor:'#F5C451',fillOpacity:.05,interactive:false}).addTo(gG);
+  L.marker([46.3,2.2],{icon:L.divIcon({className:'',html:'<div class="frlbl">France</div>',iconSize:[64,18],iconAnchor:[32,9]}),interactive:false}).addTo(gG);
+  L.marker([49.4444,1.1090],{icon:L.divIcon({className:'',html:'<div class="frlbl on">Rouen</div>',iconSize:[58,18],iconAnchor:[29,9]}),interactive:false}).addTo(gG)}
+map.on('zoomend',drawGrid);
 function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
   m.style.setProperty('--tf',T[3]);m.style.setProperty('--grid',T[5]);m.style.background=T[4];
   if(tl){map.removeLayer(tl);tl=null}
-  if(!st.demo){
+  if(true){
     const alt=T[2]===A_ESRI?A_OSM:A_ESRI;
     tl=L.tileLayer(T[2],{maxZoom:19,maxNativeZoom:16,attribution:'© OpenStreetMap · Esri'}).addTo(map);
     /* si le fournisseur principal ne répond pas (réseau, filtrage), on bascule sur l'autre */
@@ -253,7 +260,10 @@ function nearestSP(p){let b=null,bd=1e9;SP.forEach(s=>{const d=D([p.lat,p.lng],[
 async function plan(){if(!P1)return;if(tab!='trip')A.tab('trip');$('#s-trip').classList.remove('min');
   if(!P0){toast('Choisis un départ ou touche « Ma position ».');$('#from').focus();return}
   cur=null;$('#s-trip').innerHTML='<p>Calcul des itinéraires…</p>'+acts();
-  if(st.demo){cur=demoCur();mode='safe';map.fitBounds(L.latLngBounds(cur.safe.q.concat(cur.short.q)),{padding:[70,70]});drawRoutes();SP=[];loadSP();renderTrip();return}
+  if(st.demo){cur=demoCur();mode='safe';const b=L.latLngBounds(cur.safe.q.concat(cur.short.q));
+    if(prelude){prelude=false;map.fitBounds(FR_BOUNDS,{padding:[10,10]});setTimeout(()=>{if(cur)map.flyToBounds(b,{padding:[70,70],duration:1.5})},900)}
+    else map.fitBounds(b,{padding:[70,70]});
+    drawRoutes();SP=[];loadSP();renderTrip();return}
   try{const rs=(await routes(P0,P1)).map(r=>({...r,q:dens(r.p)}));const chk=await litChecker(rs.map(r=>r.q));
     rs.forEach(r=>{r.lit=chk?chk(r.q):null;r.near=near(r.q)});
     if(rs.every(r=>r.lit!=null&&r.lit<.05))rs.forEach(r=>r.lit=null);
@@ -317,6 +327,8 @@ function sheetTheme(){
   <div class="grid2" style="margin-top:12px">${Object.entries(THEMES).map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>${n}</b><br>${st.theme==k?'Équipé':'Appliquer'}</button>`).join('')}</div>
   <button class="btn ghost light" style="width:100%;margin-top:12px" data-a="fr">Recentrer sur la France</button>
   <button class="btn ghost light" style="width:100%;margin-top:8px" data-a="close">Fermer</button>`)}
+let prelude=false;
+function runRouen(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value='Lycée Jeanne d’Arc';$('#to').value='42 rue Mustel';$('#sg').innerHTML='';sug=[];prelude=true;plan()}
 const RN={trip:renderTrip,me:renderMe,lum:renderLum,prof:renderProf};
 function refresh(){$('#pill').textContent=st.lum+' ●';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();cmpPlace();$('#hw').classList.toggle('hide',!st.disc.sim);save()}
 
@@ -335,7 +347,7 @@ function showSug(w,list,q){sug=list;sugW=w;sugQ=q;$('#sg').innerHTML=list.map((x
 /* recherche d'adresse : 1 s après la dernière frappe, ou tout de suite avec Entrée (Nominatim interdit l'autocomplétion rapide) */
 function suggest(w,now){const q=$('#'+w).value.trim(),nq=q.normalize('NFD').replace(/[̀-ͯ]/g,'');clearTimeout(tm);
   const hb=w=='to'&&nq.length>2&&/^(rentr|chez|maison|domicile)/i.test(nq)&&(st.demo||st.home)?[{...(st.demo?DM.end:st.home),n:'Rentrer chez moi'}]:[];
-  if(st.demo){showSug(w,hb.concat(q?[{...DM.end,n:'Chez moi (démo)'},{...DM.start,n:'Place des Fêtes (démo)'}]:[]),q);return}
+  if(st.demo){showSug(w,hb.concat(q?[{...DM.end,n:DM.end.n},{...DM.start,n:DM.start.n}]:[]),q);return}
   if(q.length<4){showSug(w,hb,q);return}
   const run=async()=>{try{const r=sgc[q]||(sgc[q]=await geo(q));showSug(w,hb.concat(r),q);if(!r.length&&!hb.length)$('#sg').innerHTML='<p style="padding:8px">Aucune adresse trouvée.</p>'}catch(e){toast('Recherche d’adresse impossible : vérifie ta connexion.')}};
   now?run():tm=setTimeout(run,1000)}
@@ -446,9 +458,9 @@ function profExtra(){return discCard()+cmpCard()+`<div class="card"><h3>Ta fiabi
 let gi=-1;
 const endWalk=()=>{if(walk){stopWalk();gW.removeLayer(ffm)}};
 const GS=[
-  ['1/9 · Léa sort de soirée et tape « Rentrer chez moi ». Luciole propose le trajet le plus rassurant : un peu plus long, mais par des rues éclairées et passantes.',async()=>{A.tab('trip');setDemo(true);DM.alerts=dmAlerts();P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';await plan()}],
+  ['1/9 · Léa sort de soirée et tape « Rentrer chez moi ». Luciole propose le trajet le plus rassurant : un peu plus long, mais par des rues éclairées et passantes.',async()=>{A.tab('trip');setDemo(true);DM.alerts=dmAlerts();P0=DM.start;P1=DM.end;$('#from').value='Lycée Jeanne d’Arc';$('#to').value='42 rue Mustel';await plan()}],
   ['2/9 · Le trajet le plus court croise 2 alertes (rue mal éclairée, travaux). Luciole les évite : Google Maps ne le sait pas.',async()=>{mode='short';drawRoutes();renderTrip()}],
-  ['3/9 · Un marcheur signale un attroupement sur le trajet le plus court : l’itinéraire s’adapte pour tout le monde.',async()=>{DM.alerts.push({lat:G(7,2)[0],lng:G(7,2)[1],t:3,n:1,ts:Date.now()});st.lum+=5;st.day.r++;chk();toast('Signalement envoyé : +5 Lumens (simulation)');await plan()}],
+  ['3/9 · Un marcheur signale un attroupement sur le trajet le plus court : l’itinéraire s’adapte pour tout le monde.',async()=>{DM.alerts.push({lat:49.44490,lng:1.09310,t:3,n:1,ts:Date.now()});st.lum+=5;st.day.r++;chk();toast('Signalement envoyé : +5 Lumens (simulation)');await plan()}],
   ['4/9 · Léa marche avec Luciole, son compagnon virtuel : elle la rassure, repère une pharmacie ouverte et demande « Tout va bien ? ». Réponds « Oui » dans la bulle.',async()=>{cmpStart(true);A.go()}],
   ['5/9 · Danger ? 3 pressions rapides sur les boutons volume ou allumage envoient la position aux proches (3 maximum), sans rien afficher. Ici, c’est simulé avec les boutons de droite.',async()=>{endWalk();cmpOff();A.tab('trip');st.disc.sim=true;refresh();await demoPress()}],
   ['6/9 · Les Lumens se dépensent en skins, thèmes de carte ou café offert, et les défis du jour donnent une raison de revenir.',async()=>{endWalk();A.tab('lum')}],
@@ -575,16 +587,14 @@ const A={
     t=='trip'?(map.addLayer(gR),map.addLayer(gA),map.addLayer(gS)):(map.removeLayer(gR),map.removeLayer(gA),map.removeLayer(gS));
     if(t=='me'){drawMe();map.addLayer(gM);const a=st.walks.flat();if(a.length)map.fitBounds(L.latLngBounds(a),{padding:[60,60],maxZoom:16})}else map.removeLayer(gM);
     map.invalidateSize();refresh()},
-  loc(){if(st.demo){P0=DM.start;$('#from').value='Ma position (démo)';return plan()}locate()},
-  home(){if(st.demo){P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';$('#sg').innerHTML='';return plan()}
-    if(!st.home){toast('Enregistre d’abord ton domicile dans le profil.');return A.tab('prof')}
-    P1=st.home;$('#to').value='Chez moi';$('#sg').innerHTML='';if(P0)return plan();locate()},
+  loc(){if(st.demo){P0=DM.start;$('#from').value=DM.start.n;return plan()}locate()},
+  home(){return runRouen()},
+  fr(){close();map.fitBounds(FR_BOUNDS,{padding:[12,12]})},
   homeset(){const v=$('#hm').value.trim();if(!v)return toast('Écris ton adresse.');
-    if(st.demo){st.home=DM.end;refresh();return toast('Domicile de démo enregistré.')}
+    if(st.demo){st.home=DM.end;refresh();return toast('Domicile enregistré : 42 rue Mustel.')}
     geo(v).then(r=>{if(!r.length)return toast('Adresse introuvable.');st.home={...r[0],n:r[0].n.split(',').slice(0,3).join(',')};refresh();toast('Domicile enregistré.')}).catch(()=>toast('Recherche impossible : vérifie ta connexion.'))},
   homeclr(){st.home=null;refresh()},
-   fr(){close();map.fitBounds(FR_BOUNDS,{padding:[12,12]})},
-  demo(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';plan()},
+  demo(){return runRouen()},
   pickp(w,j){const x=sug[+j];if(!x)return;$('#'+w).value=x.n=='Rentrer chez moi'?'Chez moi':x.n.split(',').slice(0,2).join(',');w=='from'?P0=x:P1=x;$('#sg').innerHTML='';sug=[];if(!P0&&pos)P0={lat:pos[0],lng:pos[1]};plan()},
   mode(m){if(walk)return toast('Arrête le trajet pour changer d’itinéraire.');mode=m;drawRoutes();renderTrip()},
   go(){if(walk){stopWalk();refresh();return}
