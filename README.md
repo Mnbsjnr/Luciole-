@@ -7,7 +7,9 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 
 ## Utiliser la démo
 
-1. **Rentrer chez moi** ou **Trajet démo** : compare « le plus rassurant » et « le plus court ».
+1. **Trajet démo** ou **Rentrer chez moi** : même trajet, le vrai parcours rouennais du
+   lycée Jeanne d'Arc au 42 rue Mustel. L'app s'ouvre sur la carte de France, y dessine
+   le trajet, puis zoome sur Rouen ; le bouton **France** ramène à la vue du pays.
 2. **Démo guidée** : parcours en 7 étapes, à suivre avec « Suivant ».
 3. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
 4. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
