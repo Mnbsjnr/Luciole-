@@ -17,6 +17,16 @@ Le scénario de démonstration se passe à Rouen : du lycée Jeanne d'Arc au 42 
 avec deux itinéraires piétons réels (3,4 km direct mais mal éclairé et signalé, 3,9 km
 plus long mais sans signalement). Les signalements, eux, sont simulés.
 
+## Carte
+
+La carte s'ouvre sur la France métropolitaine et y reste bornée (bouton
+« Recentrer sur la France » dans la feuille des thèmes).
+
+Quatre thèmes de fond, tous gratuits : Nuit et Néon (Esri Dark Gray colorisé par
+filtre CSS), Rétro et Pastel (OpenStreetMap filtré). On les choisit depuis le
+bouton « Thèmes » de l'écran trajet, l'onglet Ma carte ou la boutique. Si un
+fournisseur de tuiles ne répond pas, l'app bascule seule sur l'autre.
+
 ## Mode diagnostic
 
 Un badge discret affiche le zoom courant et l'écart en pixels entre chaque point
