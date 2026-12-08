@@ -359,8 +359,9 @@ function suggest(w,now){const q=$('#'+w).value.trim(),nq=q.normalize('NFD').repl
 function setDemo(on){st.demo=on;stopWalk();cur=null;P0=P1=null;SP=[];sug=[];gR.clearLayers();gS.clearLayers();$('#from').value=$('#to').value='';$('#sg').innerHTML='';
   applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.fitBounds(FR_BOUNDS,{padding:[10,10]});refresh()}
 
-/* marche animée sur l’itinéraire choisi */
-function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/10000);cmpProg(w.prog,w.r);const i=Math.floor(w.prog*(q.length-1));
+/* marche animée sur l’itinéraire choisi : 45 s pour laisser le temps à Luciole de parler */
+const WALK_MS=45000;
+function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/WALK_MS);cmpProg(w.prog,w.r);const i=Math.floor(w.prog*(q.length-1));
   ffm.setLatLng(q[i]);map.panTo(q[i],{animate:false});if(trailL)trailL.setLatLngs(q.slice(0,i+1));
   if(w.prog<1)requestAnimationFrame(tick);else arrive()}
 function arrive(){const r=walk.r,steps=Math.round(r.d/.75);st.km+=r.d/1000;st.walks.push(r.q.filter((_,i)=>i%4==0||i==r.q.length-1));if(st.walks.length>30)st.walks.shift();
@@ -566,18 +567,18 @@ function cmpClear(){clearTimeout(cmpS.ci);clearTimeout(cmpS.cd);cmpS.ci=cmpS.cd=
 function cmpSay(t,o={}){if(!cmpOn)return;const cf=$('#cf'),tx=$('#cbt'),bb=$('#cbb'),bub=$('#cb');if(!cf||!tx)return;
   clearInterval(cmpTy);cf.classList.remove('worry','talk');if(o.mood=='worry')cf.classList.add('worry');
   bb.innerHTML='';bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
-  try{if(st.cmp.voice&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}}catch(e){}
+  try{if(st.cmp.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
   const fin=()=>{tx.textContent=t;bb.innerHTML=(o.btns||[]).map(([l,a,g])=>`<button class="btn sm${g?' ghost':''}" style="flex:0 0 auto" data-a="${a}">${l}</button>`).join('');cf.classList.remove('talk');cmpPlace()};
   if(typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches){fin();return}
   cf.classList.add('talk');tx.textContent='';let i=0;cmpTy=setInterval(()=>{tx.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(cmpTy);fin()}},24)}
 function cmpWalk(r){cmpStart(true);cmpS.f={};cmpClear();cmpSay('C’est parti ! '+Math.round(r.d/80)+' min de marche. Je t’éclaire.')}
 function cmpProg(p,r){if(!cmpOn)return;const f=cmpS.f;
-  if(p>.2&&!f.a){f.a=1;cmpSay(r.lit==null?'Je n’ai pas toutes les données d’éclairage ici : reste sur les rues passantes.':'Bonne nouvelle : '+Math.round(r.lit*100)+' % du trajet est éclairé.')}
-  else if(p>.4&&!f.b){f.b=1;const s=nearestSP(curPos());cmpSay(s&&s.d<900?'Au cas où : '+s.n+' est ouvert à '+s.d+' m.':'Je surveille les alertes autour de toi.')}
-  else if(p>.6&&!f.c){f.c=1;cmpCheck()}
+  if(p>.18&&!f.a){f.a=1;cmpSay(r.lit==null?'Je n’ai pas toutes les données d’éclairage ici : reste sur les rues passantes.':'Bonne nouvelle : '+Math.round(r.lit*100)+' % du trajet est éclairé.')}
+  else if(p>.36&&!f.b){f.b=1;const s=nearestSP(curPos());cmpSay(s&&s.d<900?'Au cas où : '+s.n+' est ouvert à '+s.d+' m.':'Je surveille les alertes autour de toi.')}
+  else if(p>.55&&!f.c){f.c=1;cmpCheck()}
   else if(p>.85&&!f.d&&!cmpS.ci&&!cmpS.cd){f.d=1;cmpSay('Plus que quelques pas. Tu gères !')}}
 function cmpCheck(){cmpSay('Tout va bien ?',{btns:[['Oui, tout va bien','cmpok'],['J’ai besoin d’aide','cmpno',1]]});
-  cmpS.ci=setTimeout(()=>{cmpS.ci=null;cmpSay('Je n’ai pas de réponse. Je préviens tes proches dans 5 secondes…',{mood:'worry',btns:[['Annuler','cmpcancel']]});
+  cmpS.ci=setTimeout(()=>{cmpS.ci=null;cmpSay('Je n’ai pas eu de réponse. Je préviens tes proches dans 6 secondes…',{mood:'worry',btns:[['Annuler','cmpcancel']]});
     cmpS.cd=setTimeout(()=>{cmpS.cd=null;discAlert('compagnon');cmpSay('C’est fait : tes proches ont ta position. Je reste avec toi.',{mood:'worry'})},5000)},12000)}
 function cmpArrive(){if(!cmpOn)return;cmpClear();cmpSay('Tu es arrivée, bravo ! Je repars faire la luciole.');setTimeout(()=>cmpOff(true),5000)}
 
