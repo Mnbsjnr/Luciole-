@@ -7,7 +7,7 @@
 <title>Luciole – Le GPS piéton qui t’éclaire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/leaflet.css">
 <style>
 :root{--n:#131B2E;--n2:#1c2742;--l:#F5C451;--a:#8C5E00;--c:#F6F2E8;--w:#fffdf6;--t:#4b5468;--sk:#F5C451}
 *{box-sizing:border-box;margin:0}
@@ -129,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
   <div id="search" class="glass">
     <div class="f"><i></i><input id="from" placeholder="Départ" autocomplete="off" aria-label="Départ"><button data-a="loc">Ma position</button></div>
     <div class="f"><i class="b"></i><input id="to" placeholder="Où vas-tu ?" autocomplete="off" aria-label="Arrivée"></div>
-    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button><button class="tb" data-a="cmp">Compagnon</button></div>
+    <div class="chipbar"><button class="tb" data-a="home">Rentrer chez moi</button><button class="tb" data-a="demo">Trajet démo</button><button class="tb" data-a="guide">Démo guidée</button><button class="tb" data-a="cmp">Compagnon</button><button class="tb" data-a="thm">Thèmes</button></div>
     <div id="sg"></div>
   </div>
   <section class="sheet glass" id="s-trip"></section>
@@ -149,19 +149,22 @@ input[type=range]{width:100%;accent-color:var(--l);margin:8px 0}
   <div id="guide" class="glass hide"><small id="gt" style="color:#F6F2E8;display:block;margin-bottom:8px"></small><div class="row"><button class="btn sm ghost" style="flex:0" data-a="gquit">Quitter</button><button class="btn sm" id="gn" data-a="gnext">Suivant</button></div></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/leaflet.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPES=['Rue mal éclairée','Travaux','Rue fermée','Attroupement','Harcèlement','Agression','Sol glissant','Passage risqué','Autre'];
 const SKINS={classique:['Classique','#F5C451',0],aurore:['Aurore','#FF8A65',150],neon:['Néon','#4DD0E1',300],argent:['Argent','#B0BEC5',500]};
 /* thèmes de carte : [nom, prix en Lumens, tuiles, filtre CSS, fond, couleur des rues du mode démo] */
-const CARTO='https://{s}.basemaps.cartocdn.com/';
+const A_ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const A_OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const THEMES={
-  nuit:['Nuit',0,CARTO+'dark_all/{z}/{x}/{y}{r}.png','none','#131B2E','#26324f'],
-  neon:['Néon',300,CARTO+'dark_all/{z}/{x}/{y}{r}.png','hue-rotate(150deg) saturate(2.4) brightness(1.2)','#0a0f24','#1f6f86'],
-  retro:['Rétro',300,CARTO+'rastertiles/voyager/{z}/{x}/{y}{r}.png','sepia(.85) saturate(.9) brightness(.92)','#e7d9b8','#c9b78d'],
-  pastel:['Pastel',300,CARTO+'light_all/{z}/{x}/{y}{r}.png','saturate(.6) brightness(1.04)','#eef0f7','#a9b3d1']};
+  nuit:['Nuit',0,A_ESRI,'sepia(.5) hue-rotate(178deg) saturate(1.7) brightness(.86) contrast(1.06)','#0e1526','#26324f'],
+  neon:['Néon',0,A_ESRI,'sepia(1) hue-rotate(148deg) saturate(4.5) brightness(.92) contrast(1.2)','#0a0f24','#1f6f86'],
+  retro:['Rétro',0,A_OSM,'sepia(.72) saturate(.85) brightness(.97) contrast(.95)','#e7d9b8','#c9b78d'],
+  pastel:['Pastel',0,A_OSM,'saturate(.55) brightness(1.06) contrast(.9)','#eef0f7','#a9b3d1']};
+/* France métropolitaine : la carte s'ouvre dessus et n'en sort pas */
+const FR_BOUNDS=L.latLngBounds([41.2,-5.4],[51.3,9.8]);
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
@@ -174,7 +177,8 @@ const sgc={};
 if(typeof L==='undefined'){document.body.innerHTML='<p style="color:#fff;padding:24px">La carte ne se charge pas : vérifie ta connexion internet.<br><br>Astuce : ouvre la page une fois avec internet avant ta présentation. Le navigateur garde alors la carte en cache et le mode démo marche sans réseau.</p>';throw 0}
 
 /* carte : tuiles CARTO (données OpenStreetMap), toute la France ; en mode démo, une ville fictive dessinée sans réseau */
-const map=L.map('map',{zoomControl:false,attributionControl:false}).setView([46.6,2.4],6);
+const map=L.map('map',{zoomControl:false,attributionControl:false,minZoom:5,maxZoom:19}).setView([46.6,2.4],6);
+const gB=FR_BOUNDS.pad(0.25);map.setMaxBounds(gB);map.on('dragend',()=>{if(!gB.contains(map.getCenter()))map.panInsideBounds(gB,{animate:true})});
 L.control.attribution({position:'topright',prefix:false}).addTo(map);
 const gR=L.layerGroup().addTo(map),gA=L.layerGroup().addTo(map),gS=L.layerGroup().addTo(map),gM=L.layerGroup(),gW=L.layerGroup().addTo(map),gG=L.layerGroup();
 const ic=(c,h,s,y)=>L.divIcon({className:'',html:`<div class="${c}"${y?` style="${y}"`:''}>${h}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
@@ -220,7 +224,13 @@ function drawGrid(){gG.clearLayers();if(!st.demo){map.removeLayer(gG);return}
 function applyTheme(){const T=THEMES[st.theme]||THEMES.nuit,m=$('#map');
   m.style.setProperty('--tf',T[3]);m.style.setProperty('--grid',T[5]);m.style.background=T[4];
   if(tl){map.removeLayer(tl);tl=null}
-  if(!st.demo)tl=L.tileLayer(T[2],{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  if(!st.demo){
+    const alt=T[2]===A_ESRI?A_OSM:A_ESRI;
+    tl=L.tileLayer(T[2],{maxZoom:19,maxNativeZoom:16,attribution:'© OpenStreetMap · Esri'}).addTo(map);
+    /* si le fournisseur principal ne répond pas (réseau, filtrage), on bascule sur l'autre */
+    let te=0;tl.on('tileerror',()=>{if(++te<4||tl._fb)return;tl._fb=1;map.removeLayer(tl);
+      tl=L.tileLayer(alt,{maxZoom:19,attribution:'© OpenStreetMap · Esri'}).addTo(map);toast('Fond de carte de secours activé.')})
+  }
   drawGrid()}
 const allAl=()=>st.alerts.concat(st.demo?DM.alerts:[]);
 /* fiabilité d'une alerte : confirmations des marcheurs, moins l'âge. Sous 40 %, elle n'influence plus l'itinéraire. */
@@ -277,14 +287,14 @@ function renderTrip(){
   <p style="margin-top:8px;font-size:11px">Luciole t’aide, mais ne remplace pas les secours : en danger, appelle le 17 ou le 112.</p>`}
 function renderMe(){const q=new Set(st.walks.flat().map(p=>Math.round(p[0]*200)+'_'+Math.round(p[1]*140)));
   $('#s-me').innerHTML=`<h3>Ma carte révélée</h3><p>Chaque rue parcourue s’illumine.</p>
-  <div class="chipbar" style="margin:10px 0">${Object.entries(THEMES).map(([k,[n,p]])=>`<button class="tb ${st.theme==k?'on':''}" data-a="theme:${k}">${n}${st.themes.includes(k)?'':' · '+p}</button>`).join('')}</div>
+  <div class="chipbar" style="margin:10px 0">${Object.entries(THEMES).map(([k,[n,p]])=>`<button class="tb ${st.theme==k?'on':''}" data-a="theme:${k}">${n}${(p&&!st.themes.includes(k))?' · '+p:''}</button>`).join('')}</div>
   <div class="stats"><div><b>${fmt(st.km.toFixed(1))}</b><small>km marchés</small></div><div><b>${q.size}</b><small>quartiers révélés</small></div><div><b>${st.alerts.filter(a=>a.me).length}</b><small>alertes signalées</small></div></div>
   ${st.walks.length?'':'<p>Termine un trajet pour illuminer ta première rue.</p>'}<button class="btn" style="width:100%;margin-top:8px" data-a="wrapped">Voir mon Luciole Wrapped</button>`}
 function renderLum(){const d=st.day;
   $('#s-lum').innerHTML=`<h2>Mes Lumens</h2><div class="card dark"><div class="big" style="color:var(--l)">${st.lum}</div><div class="bar"><b style="width:${d.l/20*100}%"></b></div><small>${d.l} sur 20 gagnés aujourd’hui · ${d.s} pas</small></div>
   <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>par 1 000 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+2</b><br><small>alerte confirmée</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div>
   ${chHtml()}<div class="card"><h3>Boutique</h3><small>7 000 pas par jour rapportent environ 7 Lumens par jour (210 par mois). Un objet à 300 Lumens, c’est donc environ 6 semaines de marche, ou quelques euros avec un pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
-  ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':p+' Lumens'+hint(p)}</button>`).join('')}
+  ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`).join('')}
   <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'200 Lumens'+hint(200)}</button>
   <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>950 Lumens${hint(950)}</button></div></div>
   <div class="card"><h3>Payer avec son temps ou son argent</h3><div class="grid"><button class="tile" data-a="pack:500:2,99"><b>500</b><br>2,99 €</button><button class="tile" data-a="pack:1200:5,99"><b>1 200</b><br>5,99 €</button><button class="tile" data-a="pack:3000:12,99"><b>3 000</b><br>12,99 €</button></div><p class="muted" style="margin-top:8px">Prototype : les achats sont simulés.</p></div>`}
@@ -302,6 +312,11 @@ function renderProf(){
   ${profExtra()}
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : ville fictive, marche sans internet</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
+function sheetTheme(){
+  sheet(`<h2 style="margin-bottom:4px">Thème de carte</h2><small style="color:var(--t)">Quatre fonds, tous gratuits. La carte reste centrée sur la France.</small>
+  <div class="grid2" style="margin-top:12px">${Object.entries(THEMES).map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>${n}</b><br>${st.theme==k?'Équipé':'Appliquer'}</button>`).join('')}</div>
+  <button class="btn ghost light" style="width:100%;margin-top:12px" data-a="fr">Recentrer sur la France</button>
+  <button class="btn ghost light" style="width:100%;margin-top:8px" data-a="close">Fermer</button>`)}
 const RN={trip:renderTrip,me:renderMe,lum:renderLum,prof:renderProf};
 function refresh(){$('#pill').textContent=st.lum+' ●';$('#tg').textContent=st.demo?'Démo':'Prototype';document.documentElement.style.setProperty('--sk',SKINS[st.skin][1]);RN[tab]();drawAlerts();cmpPlace();$('#hw').classList.toggle('hide',!st.disc.sim);save()}
 
@@ -325,7 +340,7 @@ function suggest(w,now){const q=$('#'+w).value.trim(),nq=q.normalize('NFD').repl
   const run=async()=>{try{const r=sgc[q]||(sgc[q]=await geo(q));showSug(w,hb.concat(r),q);if(!r.length&&!hb.length)$('#sg').innerHTML='<p style="padding:8px">Aucune adresse trouvée.</p>'}catch(e){toast('Recherche d’adresse impossible : vérifie ta connexion.')}};
   now?run():tm=setTimeout(run,1000)}
 function setDemo(on){st.demo=on;stopWalk();cur=null;P0=P1=null;SP=[];sug=[];gR.clearLayers();gS.clearLayers();$('#from').value=$('#to').value='';$('#sg').innerHTML='';
-  applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.setView([46.6,2.4],6);refresh()}
+  applyTheme();on?map.fitBounds(DMB(),{padding:[20,20]}):map.fitBounds(FR_BOUNDS,{padding:[10,10]});refresh()}
 
 /* marche animée sur l’itinéraire choisi */
 function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/10000);cmpProg(w.prog,w.r);const i=Math.floor(w.prog*(q.length-1));
@@ -568,6 +583,7 @@ const A={
     if(st.demo){st.home=DM.end;refresh();return toast('Domicile de démo enregistré.')}
     geo(v).then(r=>{if(!r.length)return toast('Adresse introuvable.');st.home={...r[0],n:r[0].n.split(',').slice(0,3).join(',')};refresh();toast('Domicile enregistré.')}).catch(()=>toast('Recherche impossible : vérifie ta connexion.'))},
   homeclr(){st.home=null;refresh()},
+   fr(){close();map.fitBounds(FR_BOUNDS,{padding:[12,12]})},
   demo(){setDemo(true);P0=DM.start;P1=DM.end;$('#from').value='Ma position (démo)';$('#to').value='Chez moi';plan()},
   pickp(w,j){const x=sug[+j];if(!x)return;$('#'+w).value=x.n=='Rentrer chez moi'?'Chez moi':x.n.split(',').slice(0,2).join(',');w=='from'?P0=x:P1=x;$('#sg').innerHTML='';sug=[];if(!P0&&pos)P0={lat:pos[0],lng:pos[1]};plan()},
   mode(m){if(walk)return toast('Arrête le trajet pour changer d’itinéraire.');mode=m;drawRoutes();renderTrip()},
@@ -595,7 +611,9 @@ const A={
     el.innerHTML=s?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${p.lat},${p.lng}&destination=${s.lat},${s.lng}&travelmode=walking">SafePlace la plus proche : ${esc(s.n)} · ${s.d} m</a>`
       :`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacie/@${p.lat},${p.lng},17z">Pharmacies et commerces ouverts autour de moi</a>`},
   buy(k,p){p=+p;if(st.owned.includes(k)){st.skin=k;return refresh()}if(st.lum<p)return toast(lack(p-st.lum));st.lum-=p;st.owned.push(k);st.skin=k;refresh();toast('Skin débloqué !')},
-  theme(k){const T=THEMES[k];if(!T)return;if(!st.themes.includes(k)){if(st.lum<T[1])return toast(lack(T[1]-st.lum));st.lum-=T[1];st.themes.push(k);toast('Thème débloqué !')}st.theme=k;applyTheme();refresh()},
+  theme(k){const T=THEMES[k];if(!T)return;if(!st.themes.includes(k)){if(T[1]&&st.lum<T[1])return toast(lack(T[1]-st.lum));if(T[1]){st.lum-=T[1];toast('Thème débloqué !')}st.themes.push(k)}
+     st.theme=k;applyTheme();refresh();if($('#sheetbg').style.display=='flex')sheetTheme()},
+   thm(){sheetTheme()},
   trail(){if(!st.owned.includes('trail')){if(st.lum<200)return toast(lack(200-st.lum));st.lum-=200;st.owned.push('trail')}st.trail=!st.trail;refresh()},
   cafe(){if(st.lum<950)return toast(lack(950-st.lum));st.lum-=950;refresh();sheet(`<h2>Un café offert</h2><p style="color:var(--t)">Montre ce code chez ton partenaire :</p><div class="big" style="text-align:center;margin:12px 0">LUCI-${Math.floor(1000+Math.random()*9000)}</div><button class="btn" data-a="close">Merci</button>`)},
   pack(n,pr){st.lum+=+n;refresh();toast('Achat simulé ('+pr+' €) : +'+n+' Lumens')},
@@ -654,7 +672,7 @@ document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
 document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='d1'){st.disc.on=e.target.checked;save()}if(e.target.id=='d2'){st.disc.vib=e.target.checked;save()}if(e.target.id=='d3'){st.disc.sim=e.target.checked;refresh()}if(e.target.id=='cv'){st.cmp.voice=e.target.checked;save()}if(e.target.id=='ca'){st.cmp.auto=e.target.checked;save()}if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
 document.addEventListener('keydown',e=>{if(e.key=='AudioVolumeUp'||e.key=='AudioVolumeDown')press('vol')});
-applyTheme();if(st.demo)map.fitBounds(DMB(),{padding:[20,20]});
+applyTheme();if(st.demo)map.fitBounds(DMB(),{padding:[20,20]});else map.fitBounds(FR_BOUNDS,{padding:[10,10]});
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
 refresh();
 if(!st.onb)onb(0);
