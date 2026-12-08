@@ -11,9 +11,11 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
    lycée Jeanne d'Arc au 42 rue Mustel. L'app s'ouvre sur la carte de France, y dessine
    le trajet, puis zoome sur Rouen ; le bouton **France** ramène à la vue du pays.
 2. **Démo guidée** : parcours en 7 étapes, à suivre avec « Suivant ».
-3. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
-4. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
-5. **Profil** : espace villes, espace parents, mode démo, données.
+3. **Démarrer** : la marche simulée dure 45 secondes, le temps que Luciole
+   déroule toutes ses phrases (éclairage, commerce ouvert, « tout va bien ? »).
+4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
+5. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
+6. **Profil** : espace villes, espace parents, mode démo, données.
 
 Le scénario de démonstration se passe à Rouen : du lycée Jeanne d'Arc au 42 rue Mustel,
 avec deux itinéraires piétons réels (3,4 km direct mais mal éclairé et signalé, 3,9 km
