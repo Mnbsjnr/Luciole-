@@ -537,7 +537,7 @@ function renderProf(){
   <div class="card"><h3>Parrainer un ami</h3><small>+50 Lumens pour chaque ami qui s’inscrit avec ton code.</small>
   <div class="item"><b>${esc(st.ref)}</b><button class="btn sm ghost light" style="flex:0" data-a="share">Partager</button></div>
   <div class="item"><small>${st.refs} ami${st.refs>1?'s':''} parrainé${st.refs>1?'s':''}</small><button class="btn sm" style="flex:0;white-space:nowrap" data-a="refsim">Simuler une inscription</button></div></div>
-  <div class="card dark"><h3>Gratuit</h3><p>5 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>12,99 €/mois pour 1 compte : trajets illimités, skins exclusifs, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>24,99 €/mois pour 5 comptes : trajets illimités, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
+  <div class="card dark"><h3>Gratuit</h3><p>10 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>12,99 €/mois pour 1 compte : trajets illimités, skins exclusifs, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>24,99 €/mois pour 5 comptes : trajets illimités, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
   ${profExtra()}
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : trajet de Rouen embarqué, marche sans réseau</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
@@ -625,9 +625,9 @@ const wk=p=>Math.max(1,Math.ceil(p/perTrip())),eur=p=>(p*2.99/500).toFixed(2).re
 const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} trajet${wk(p)>1?'s':''} · ${eur(p)} €</small>`;
 const lack=n=>`Il te manque ${n} Lumens (≈ ${wk(n)} trajet${wk(n)>1?'s':''}).`;
 
-/* ---------- trajets du mois : 5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille (simulé, compté au démarrage) ---------- */
+/* ---------- trajets du mois : 10 en gratuit, illimités avec Luciole+ ou le Pack Famille (simulé, compté au démarrage) ---------- */
 const ym=()=>new Date().toISOString().slice(0,7);
-const tripLim=()=>(st.fam.sub||st.plus)?Infinity:5;
+const tripLim=()=>(st.fam.sub||st.plus)?Infinity:10;
 const tripPlan=()=>st.fam.sub?'Pack Famille':st.plus?'Luciole+':'gratuite';
 function tripN(){if(!st.trips||st.trips.m!==ym())st.trips={m:ym(),n:0};return st.trips.n}
 const tripLeft=()=>tripLim()-tripN();

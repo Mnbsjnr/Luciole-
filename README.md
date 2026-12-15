@@ -16,7 +16,7 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112,
    SMS de position aux proches qui ont un numéro (l'appli SMS s'ouvre avec le message prêt).
 5. **Lumens** : récompenses, défis du jour, boutique, compteur de trajets du mois
-   (5 en gratuit ; illimités avec Luciole+ à 12,99 €/mois ou le Pack Famille à 24,99 €/mois pour 5 comptes),
+   (10 en gratuit ; illimités avec Luciole+ à 12,99 €/mois ou le Pack Famille à 24,99 €/mois pour 5 comptes),
    Luciole Wrapped. Les trajets rapportent jusqu'à 50 Lumens par jour.
 6. **Profil** : espace villes, espace parents, mode démo, données.
 7. **Interface cartoon** (Profil) : une interface ludique pensée pour les enfants, proposée
