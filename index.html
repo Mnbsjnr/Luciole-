@@ -789,6 +789,8 @@ function discCard(){const d=st.disc;return`<div class="card"><h3>Alerte discrèt
   ${d.log.length?`<h3 style="margin-top:14px">Journal des alertes</h3>${d.log.map((e,i)=>`<div class="item"><span><b>${e.t}</b> · ${e.to.map(esc).join(', ')}<br><small>${e.state=='live'?'Position partagée en direct (simulation)':e.state=='safe'?'Terminée : tu as dit être en sécurité':'Fausse alerte signalée'}</small></span>${e.state=='live'?`<span style="display:flex;gap:6px;flex-direction:column"><button class="btn sm ghost light" data-a="dsafe:${i}">En sécurité</button><button class="btn sm ghost light" data-a="dfalse:${i}">Fausse alerte</button></span>`:''}</div>`).join('')}`:''}</div>`}
 const cmpCard=()=>`<div class="card"><h3>Compagnon virtuel</h3><small>Luciole t’accompagne pendant ton trajet : elle te rassure, repère les lieux ouverts et vérifie que tout va bien.</small>
   <label class="t"><input type="checkbox" id="cv" ${st.cmp.voice?'checked':''}> Voix (écouteurs conseillés)</label>
+  <div class="row" style="align-items:center;margin:2px 0 6px"><select class="in" id="vx" style="background:#fff" aria-label="Voix de Luciole">${voxOpts()}</select><button class="btn sm ghost light" style="flex:0;white-space:nowrap" data-a="voxtest">Écouter</button></div>
+  <small style="display:block;margin-bottom:4px">Les voix « Natural », « Premium » ou « Enhanced » sont les plus humaines. Sur ordinateur, Microsoft Edge en propose plusieurs.</small>
   <label class="t"><input type="checkbox" id="ca" ${st.cmp.auto?'checked':''}> Lancer automatiquement à chaque trajet</label>
   <div class="row"><button class="btn sm" data-a="cmp">Faire apparaître Luciole</button><button class="btn sm ghost light" data-a="fakecall">Faux appel</button></div></div>`;
 
@@ -832,6 +834,30 @@ const CF=`<svg viewBox="0 0 100 100" aria-hidden="true">
 <path class="mouth" d="M46.5 40.4 q3.5 2.8 7 0" fill="none" stroke="#F6EBD2" stroke-width="1.5" stroke-linecap="round"/>
 <circle class="spk" cx="40" cy="82" r="1.6" style="fill:var(--sk);--dx:-10px"/><circle class="spk" cx="58" cy="84" r="1.4" style="fill:var(--sk);--dx:8px;animation-delay:.7s"/><circle class="spk" cx="48" cy="86" r="1.8" style="fill:var(--sk);--dx:-3px;animation-delay:1.4s"/><circle class="spk" cx="62" cy="80" r="1.2" style="fill:var(--sk);--dx:12px;animation-delay:2s"/>
 </svg>`;
+/* ---------- voix du compagnon : la voix française la plus naturelle de l'appareil ---------- */
+let VOX=[];
+const voxLoad=()=>{try{VOX=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang))}catch(e){VOX=[]}};
+const NAT=/natural|neural|premium|enhanced|améliorée/i;
+function voxScore(v){const n=v.name;let s=0;
+  if(NAT.test(n))s+=60;
+  if(/denise|vivienne|eloise|henri|remy|audrey|amélie|aurélie|thomas|marie|google/i.test(n))s+=20;
+  if(/online/i.test(n))s+=10;
+  if(/^fr[-_]fr/i.test(v.lang))s+=8;
+  if(/compact|espeak/i.test(n))s-=40;
+  return s}
+const voxSorted=()=>VOX.slice().sort((a,b)=>voxScore(b)-voxScore(a));
+const voxAuto=()=>voxSorted()[0]||null;
+const voxPick=()=>(st.cmp.vox&&VOX.find(v=>v.voiceURI===st.cmp.vox))||voxAuto();
+const voxName=v=>v.name.replace(/\s*-\s*French.*$/i,'');
+function voxOpts(){if(!VOX.length)return'<option value="">Voix par défaut de l’appareil</option>';
+  return`<option value="">Automatique : ${esc(voxName(voxAuto()))}</option>`+voxSorted().map(v=>`<option value="${esc(v.voiceURI)}"${st.cmp.vox===v.voiceURI?' selected':''}>${esc(voxName(v))}${/^fr[-_]fr/i.test(v.lang)?'':' ('+esc(v.lang)+')'}</option>`).join('')}
+/* lu comme on parle : unités en toutes lettres, une phrase à la fois avec une respiration entre chaque */
+const sayable=t=>t.replace(/…/g,'.').replace(/(\d)\s?km\b/g,'$1 kilomètres').replace(/(\d)\s?min\b/g,'$1 minutes').replace(/(\d)\s?m\b/g,'$1 mètres').replace(/(\d)\s?%/g,'$1 pour cent');
+function speak(t){try{if(!window.speechSynthesis)return;if(!VOX.length)voxLoad();speechSynthesis.cancel();
+  const v=voxPick(),nat=!!(v&&NAT.test(v.name));
+  (sayable(t).match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:'fr-FR';try{if(v)u.voice=v}catch(e){}
+    u.rate=nat?1:.98;u.pitch=nat?1:(/\?$/.test(x)?1.12:1.04);speechSynthesis.speak(u)})}catch(e){}}
+if(window.speechSynthesis){voxLoad();try{speechSynthesis.addEventListener('voiceschanged',()=>{voxLoad();if(tab=='prof')refresh()})}catch(e){}}
 const TIPS=['Reste sur les rues passantes et garde ton téléphone en main.','Si quelque chose te met mal à l’aise, entre dans un commerce ouvert : je te montre les plus proches.','Tu peux envoyer une alerte discrète avec 3 pressions rapides sur les boutons du téléphone.','Je ne te juge jamais : si tu veux un faux appel, dis-le-moi.'];
 let cmpOn=false,cmpTy=null,cmpS={f:{},ci:null,cd:null,t:0};
 function cmpPlace(){try{const c=$('#cmp');if(!cmpOn||tab!='trip'){c.classList.remove('on');return}const s=$('#s-trip');c.style.bottom=($('#app').clientHeight-s.offsetTop+8)+'px';c.classList.add('on')}catch(e){}}
@@ -846,7 +872,7 @@ function cmpClear(){clearTimeout(cmpS.ci);clearTimeout(cmpS.cd);cmpS.ci=cmpS.cd=
 function cmpSay(t,o={}){if(!cmpOn)return;const cf=$('#cf'),tx=$('#cbt'),bb=$('#cbb'),bub=$('#cb');if(!cf||!tx)return;
   clearInterval(cmpTy);cf.classList.remove('worry','talk');if(o.mood=='worry')cf.classList.add('worry');
   bb.innerHTML='';bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
-  try{if(st.cmp.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
+  if(st.cmp.voice)speak(t);
   const fin=()=>{tx.textContent=t;bb.innerHTML=(o.btns||[]).map(([l,a,g])=>`<button class="btn sm${g?' ghost':''}" style="flex:0 0 auto" data-a="${a}">${l}</button>`).join('');cf.classList.remove('talk');cmpPlace()};
   if(typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches){fin();return}
   cf.classList.add('talk');tx.textContent='';let i=0;cmpTy=setInterval(()=>{tx.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(cmpTy);fin()}},24)}
@@ -946,6 +972,7 @@ const A={
   dsafe(i){const e=st.disc.log[+i];if(!e)return;e.state='safe';refresh();toast('Tes proches savent que tu es en sécurité (simulation).')},
   dfalse(i){const e=st.disc.log[+i];if(!e)return;e.state='false';refresh();toast('Message de fausse alerte envoyé (simulation).')},
   cmp(){if(tab!='trip')A.tab('trip');cmpStart()},
+  voxtest(){speak('Salut, c’est Luciole ! Je reste avec toi jusqu’à chez toi. Tout va bien ?')},
   cmptip(){cmpSay(TIPS[cmpS.t++%TIPS.length])},
   cmpoff(){cmpOff(true)},
   cmpvoice(){st.cmp.voice=!st.cmp.voice;save();cmpSay(st.cmp.voice?'Voix activée. Je te parle dans les écouteurs.':'Voix coupée.')},
@@ -971,7 +998,7 @@ document.addEventListener('input',e=>{if(e.target.id=='from'||e.target.id=='to')
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&(id=='from'||id=='to')){
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
 document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='d1'){st.disc.on=e.target.checked;save()}if(e.target.id=='d2'){st.disc.vib=e.target.checked;save()}if(e.target.id=='d3'){st.disc.sim=e.target.checked;refresh()}if(e.target.id=='cv'){st.cmp.voice=e.target.checked;save()}if(e.target.id=='ca'){st.cmp.auto=e.target.checked;save()}if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
-document.addEventListener('change',e=>{if(e.target.id=='toon'){st.toon=e.target.checked;save();refresh();toast(st.toon?'Interface cartoon activée.':'Interface simple rétablie.')}});
+document.addEventListener('change',e=>{if(e.target.id=='vx'){st.cmp.vox=e.target.value;save();speak('Salut, c’est Luciole. Je reste avec toi jusqu’à chez toi.')}if(e.target.id=='toon'){st.toon=e.target.checked;save();refresh();toast(st.toon?'Interface cartoon activée.':'Interface simple rétablie.')}});
 document.addEventListener('keydown',e=>{if(e.key=='AudioVolumeUp'||e.key=='AudioVolumeDown')press('vol')});
 applyTheme();map.fitBounds(FR_BOUNDS,{padding:[10,10]});/* l'app s'ouvre toujours sur la carte de France */
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
