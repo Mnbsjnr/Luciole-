@@ -387,7 +387,7 @@ const FR_BOUNDS=L.latLngBounds([41.2,-5.4],[51.3,9.8]);
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
-const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false});
+const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false,plus:false,trips:{m:'',n:0}});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
@@ -526,7 +526,7 @@ function renderLum(){const d=st.day;
   ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`).join('')}
   <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'200 Lumens'+hint(200)}</button>
   <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>950 Lumens${hint(950)}</button></div></div>
-  <div class="card"><h3>Payer avec son temps ou son argent</h3><div class="grid"><button class="tile" data-a="pack:500:2,99"><b>500</b><br>2,99 €</button><button class="tile" data-a="pack:1200:5,99"><b>1 200</b><br>5,99 €</button><button class="tile" data-a="pack:3000:12,99"><b>3 000</b><br>12,99 €</button></div><p class="muted" style="margin-top:8px">Prototype : les achats sont simulés.</p></div>`}
+  ${tripCard()}<div class="card"><h3>Payer avec son temps ou son argent</h3><div class="grid"><button class="tile" data-a="pack:500:2,99"><b>500</b><br>2,99 €</button><button class="tile" data-a="pack:1200:5,99"><b>1 200</b><br>5,99 €</button><button class="tile" data-a="pack:3000:12,99"><b>3 000</b><br>12,99 €</button></div><p class="muted" style="margin-top:8px">Prototype : les achats sont simulés.</p></div>`}
 function renderProf(){
   $('#s-prof').innerHTML=`<h2>Mon profil</h2><small>Tes proches voient ton trajet en direct (simulation).</small>
   <div class="card"><h3>Mes proches (3 maximum)</h3>${st.proches.map((p,i)=>`<div class="item">${esc(p)}<button class="btn sm ghost light" style="flex:0" data-a="rm:${i}">Retirer</button></div>`).join('')||'<small>Aucun proche pour l’instant. Ajoute quelqu’un pour partager ton trajet.</small>'}
@@ -617,6 +617,25 @@ function consent(){ovOpen(`<div style="padding-top:8vh"><small>${OB.length+1} / 
 const wk=p=>Math.max(1,Math.round(p/49)),eur=p=>(p*2.99/500).toFixed(2).replace('.',',');
 const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} sem. de marche · ${eur(p)} €</small>`;
 const lack=n=>`Il te manque ${n} Lumens (≈ ${Math.ceil(n/7)} j de marche).`;
+
+/* ---------- trajets du mois : 5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille (simulé, compté au démarrage) ---------- */
+const ym=()=>new Date().toISOString().slice(0,7);
+const tripLim=()=>st.fam.sub?Infinity:st.plus?15:5;
+const tripPlan=()=>st.fam.sub?'Pack Famille':st.plus?'Luciole+':'gratuite';
+function tripN(){if(!st.trips||st.trips.m!==ym())st.trips={m:ym(),n:0};return st.trips.n}
+const tripLeft=()=>tripLim()-tripN();
+const nextM=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('fr-FR',{month:'long'})};
+function tripCard(){const n=tripN(),L=tripLim(),inf=L===Infinity,left=L-n,full=!inf&&left<=0;
+  return`<div class="card"><h3>Trajets ce mois</h3><div class="item" style="border:0;padding:0"><span>Formule ${tripPlan()}</span><b>${inf?n+' · illimité':n+' / '+L}</b></div>
+  ${inf?'':`<div class="bar"><b style="width:${Math.min(100,n/L*100)}%${full?';background:#E5484D':''}"></b></div>`}
+  <small>${inf?'Trajets illimités pour toute la famille.':(full?'Tu as utilisé tous tes trajets ce mois. L’alerte et les appels au 17 et au 112 restent disponibles.':'Il te reste '+left+' trajet'+(left>1?'s':'')+' ce mois.')+' Le compteur repart à zéro le 1er '+nextM()+'.'}</small>
+  ${st.fam.sub?'':`${st.plus?'':'<button class="btn sm" style="width:100%;margin-top:10px" data-a="plus">Passer à Luciole+ : 15 trajets pour 4,99 €/mois</button>'}<button class="btn sm${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="fam">Pack Famille : trajets illimités pour 14,99 €/mois</button>${st.plus?'<button class="btn sm ghost light" style="width:100%;margin-top:8px" data-a="plusoff">Revenir à la formule gratuite (simulation)</button>':''}`}</div>`}
+function quotaSheet(){
+  sheet(`<h2>Plus de trajets ce mois</h2><p style="color:var(--t)">Tu as utilisé tes ${tripLim()} trajets de la formule ${tripPlan()}. Le compteur repart à zéro le 1er ${nextM()}.</p>
+  ${st.plus?'':'<button class="btn" style="width:100%;margin-top:12px" data-a="plus">Passer à Luciole+ : 15 trajets pour 4,99 €/mois</button>'}
+  <button class="btn${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="quotafam">Pack Famille : trajets illimités pour 14,99 €/mois</button>
+  <p style="color:var(--t);margin-top:14px">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent disponibles, même sans trajet.</p>
+  <div class="row" style="margin-top:10px"><button class="btn alert" data-a="sos">Alerte</button><button class="btn ghost light" data-a="close">Fermer</button></div>`)}
 
 /* ---------- défis du jour ---------- */
 const CH=[['steps','Marcher 5 000 pas',10,()=>st.day.s,5000],['trip','Terminer 1 trajet',5,()=>st.day.w,1],['confirm','Confirmer 1 alerte',3,()=>st.day.c,1],['report','Signaler 1 problème',5,()=>st.day.r,1]];
@@ -863,10 +882,15 @@ const A={
   demo(){return runRouen()},
   pickp(w,j){const x=sug[+j];if(!x)return;$('#'+w).value=x.n=='Rentrer chez moi'?'Chez moi':x.n.split(',').slice(0,2).join(',');w=='from'?P0=x:P1=x;$('#sg').innerHTML='';sug=[];if(!P0&&pos)P0={lat:pos[0],lng:pos[1]};plan()},
   mode(m){if(walk)return toast('Arrête le trajet pour changer d’itinéraire.');mode=m;drawRoutes();renderTrip()},
-  go(){if(walk){stopWalk();refresh();return}
+  go(el){if(walk){stopWalk();refresh();return}
+    if(el&&tripLeft()<=0)return quotaSheet();
+    tripN();st.trips.n++;if(tripLeft()==0)setTimeout(()=>toast('C’était ton dernier trajet du mois avec la formule '+tripPlan()+'.'),300);
     const r=cur[mode];walk={r,prog:0,t0:performance.now()};if(cmpOn||st.cmp.auto)cmpWalk(r);ffm.setLatLng(r.q[0]).addTo(gW);map.setView(r.q[0],17);
     if(st.trail)trailL=L.polyline([],{color:SKINS[st.skin][1],weight:4,dashArray:'1 8',lineCap:'round'}).addTo(gW);refresh();requestAnimationFrame(tick)},
   close,
+  plus(){st.plus=true;close();refresh();toast('Luciole+ activé (simulation) : 15 trajets par mois.')},
+  plusoff(){st.plus=false;refresh();toast('Retour à la formule gratuite (simulation).')},
+  quotafam(){close();famView()},
   report(){window._pick=-1;sheet(`<h3>Ce que tu as vu</h3><small>À moins de 30 m de ta position</small><div class="grid" style="margin:12px 0">${TYPES.map((t,j)=>`<button class="tile" data-a="pick:${j}">${t}</button>`).join('')}</div><label class="t"><input type="checkbox" checked> Rester anonyme</label><button class="btn" data-a="send">Envoyer le signalement</button><p class="muted" style="margin-top:8px;color:var(--t)">+5 Lumens dès que d’autres marcheurs le confirment.</p>`)},
   pick(i,el){window._pick=+i;document.querySelectorAll('#sheet .tile').forEach(t=>t.classList.remove('sel2'));el.classList.add('sel2')},
   send(){if(window._pick<0)return toast('Choisis ce que tu as vu.');const p=curPos();st.alerts.push({lat:p.lat,lng:p.lng,t:window._pick,n:0,me:1,ts:Date.now()});st.day.r++;chk();const a=st.alerts[st.alerts.length-1];close();refresh();if(cur&&!walk)plan();toast('Signalement envoyé : les itinéraires s’adaptent.');

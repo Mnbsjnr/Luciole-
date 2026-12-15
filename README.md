@@ -14,7 +14,8 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 3. **Démarrer** : la marche simulée dure 45 secondes, le temps que Luciole
    déroule toutes ses phrases (éclairage, commerce ouvert, « tout va bien ? »).
 4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
-5. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
+5. **Lumens** : récompenses, défis du jour, boutique, compteur de trajets du mois
+   (5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille), Luciole Wrapped.
 6. **Profil** : espace villes, espace parents, mode démo, données.
 7. **Interface cartoon** (Profil) : une interface ludique pensée pour les enfants, proposée
    seulement avec le Pack Famille. Sans lui, l'app garde son interface simple.
