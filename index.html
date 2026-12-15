@@ -588,8 +588,13 @@ function setDemo(on){st.demo=on;stopWalk();cur=null;P0=P1=null;SP=[];sug=[];gR.c
 
 /* marche animée sur l’itinéraire choisi : 45 s pour laisser le temps à Luciole de parler */
 const WALK_MS=45000;
-function tick(now){if(!walk)return;const w=walk,q=w.r.q;w.prog=Math.min(1,(now-w.t0)/WALK_MS);cmpProg(w.prog,w.r);const i=Math.floor(w.prog*(q.length-1));
-  ffm.setLatLng(q[i]);map.panTo(q[i],{animate:false});if(trailL)trailL.setLatLngs(q.slice(0,i+1));
+/* l'heure donnée par requestAnimationFrame peut précéder le clic sur Démarrer : la progression devenait négative,
+   le point cherchait une position inexistante et l'animation s'arrêtait. On lit l'heure réelle et on borne tout. */
+function tick(){if(!walk)return;const w=walk,q=w.r.q;
+  w.prog=Math.max(0,Math.min(1,(performance.now()-w.t0)/WALK_MS));
+  const i=Math.max(0,Math.min(q.length-1,Math.floor(w.prog*(q.length-1))));
+  try{cmpProg(w.prog,w.r)}catch(e){}
+  try{ffm.setLatLng(q[i]);map.panTo(q[i],{animate:false});if(trailL)trailL.setLatLngs(q.slice(0,i+1))}catch(e){}
   if(w.prog<1)requestAnimationFrame(tick);else arrive()}
 function arrive(){const r=walk.r,steps=Math.round(r.d/.75);st.km+=r.d/1000;st.walks.push(r.q.filter((_,i)=>i%4==0||i==r.q.length-1));if(st.walks.length>30)st.walks.shift();
   const g=addSteps(steps);st.day.w++;chk();stopWalk();cmpArrive();pos?ffm.setLatLng(pos):gW.removeLayer(ffm);refresh();
