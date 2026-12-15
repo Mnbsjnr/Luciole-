@@ -387,7 +387,7 @@ const FR_BOUNDS=L.latLngBounds([41.2,-5.4],[51.3,9.8]);
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
-const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],tels:{'Inès':'06 98 61 60 48'},share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false,plus:false,trips:{m:'',n:0}});
+const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],tels:{},share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false,plus:false,trips:{m:'',n:0}});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
