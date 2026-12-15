@@ -16,6 +16,8 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
 5. **Lumens** : récompenses, défis du jour, boutique, Luciole Wrapped.
 6. **Profil** : espace villes, espace parents, mode démo, données.
+7. **Interface cartoon** (Profil) : une interface ludique pensée pour les enfants, proposée
+   seulement avec le Pack Famille. Sans lui, l'app garde son interface simple.
 
 Le scénario de démonstration se passe à Rouen : du lycée Jeanne d'Arc au 42 rue Mustel,
 avec deux itinéraires piétons réels (3,4 km direct mais mal éclairé et signalé, 3,9 km
