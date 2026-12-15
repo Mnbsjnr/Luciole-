@@ -13,9 +13,11 @@ que le trajet le plus court. C'est l'application elle-même : pas de site vitrin
 2. **Démo guidée** : parcours en 7 étapes, à suivre avec « Suivant ».
 3. **Démarrer** : la marche simulée dure 45 secondes, le temps que Luciole
    déroule toutes ses phrases (éclairage, commerce ouvert, « tout va bien ? »).
-4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112.
+4. **Signaler** / **Alerte** : signalement géolocalisé, SafePlace la plus proche, appels 17 / 112,
+   SMS de position aux proches qui ont un numéro (l'appli SMS s'ouvre avec le message prêt).
 5. **Lumens** : récompenses, défis du jour, boutique, compteur de trajets du mois
-   (5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille), Luciole Wrapped.
+   (5 en gratuit ; illimités avec Luciole+ à 12,99 €/mois ou le Pack Famille à 24,99 €/mois pour 5 comptes),
+   Luciole Wrapped. Abonnés : Lumens des trajets doublés, plafond de 80 par jour au lieu de 40.
 6. **Profil** : espace villes, espace parents, mode démo, données.
 7. **Interface cartoon** (Profil) : une interface ludique pensée pour les enfants, proposée
    seulement avec le Pack Famille. Sans lui, l'app garde son interface simple.

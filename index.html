@@ -370,7 +370,7 @@ html.toon .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPES=['Rue mal éclairée','Travaux','Rue fermée','Attroupement','Harcèlement','Agression','Sol glissant','Passage risqué','Autre'];
-const SKINS={classique:['Classique','#F5C451',0],aurore:['Aurore','#FF8A65',150],neon:['Néon','#4DD0E1',300],argent:['Argent','#B0BEC5',500]};
+const SKINS={classique:['Classique','#F5C451',0],aurore:['Aurore','#FF8A65',100],neon:['Néon','#4DD0E1',200],argent:['Argent','#B0BEC5',350]};
 /* thèmes de carte : [nom, prix en Lumens, tuiles, filtre CSS, fond, couleur des rues du mode démo] */
 const A_ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const A_OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -387,7 +387,7 @@ const FR_BOUNDS=L.latLngBounds([41.2,-5.4],[51.3,9.8]);
 const SHIELD='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#131B2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>';
 const today=()=>new Date().toISOString().slice(0,10);
 const dayNew=()=>({d:today(),l:0,s:0,w:0,c:0,r:0,done:[]});
-const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false,plus:false,trips:{m:'',n:0}});
+const fresh=()=>({lum:140,steps:0,km:0,day:dayNew(),walks:[],skin:'classique',owned:['classique'],trail:false,theme:'nuit',themes:['nuit'],proches:['Inès','Sarah'],tels:{'Inès':'06 98 61 60 48'},share:true,alerts:[],home:null,demo:false,ref:'LUCI-'+Math.floor(1000+Math.random()*9000),refs:0,onb:false,consent:null,fam:{sub:false},disc:{on:true,vib:true,sim:false,log:[]},cmp:{voice:false,auto:false},rep:70,rec:[],toon:false,plus:false,trips:{m:'',n:0}});
 let st;try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem('luciole2'))||{})}catch(e){st=fresh()}
 st.day=(st.day&&st.day.d===today())?Object.assign(dayNew(),st.day):dayNew();
 const save=()=>{try{localStorage.setItem('luciole2',JSON.stringify(st))}catch(e){}};
@@ -520,24 +520,24 @@ function renderMe(){const q=new Set(st.walks.flat().map(p=>Math.round(p[0]*200)+
   <div class="stats"><div><b>${fmt(st.km.toFixed(1))}</b><small>km marchés</small></div><div><b>${q.size}</b><small>quartiers révélés</small></div><div><b>${st.alerts.filter(a=>a.me).length}</b><small>alertes signalées</small></div></div>
   ${st.walks.length?'':'<p>Termine un trajet pour illuminer ta première rue.</p>'}<button class="btn" style="width:100%;margin-top:8px" data-a="wrapped">Voir mon Luciole Wrapped</button>`}
 function renderLum(){const d=st.day;
-  $('#s-lum').innerHTML=`<h2>Mes Lumens</h2>${T()?`<div class="card dark lumc"><div class="lumrow"><i class="coin xl"></i><div><div class="big">${st.lum}</div><small>Lumens</small></div></div>`:`<div class="card dark"><div class="big" style="color:var(--l)">${st.lum}</div>`}<div class="bar"><b style="width:${d.l/20*100}%"></b></div><small>${d.l} sur 20 gagnés aujourd’hui · ${d.s} pas</small></div>${T()?lvlHtml():''}
-  <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>par 1 000 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+2</b><br><small>alerte confirmée</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div>
-  ${chHtml()}<div class="card"><h3>Boutique</h3><small>7 000 pas par jour rapportent environ 7 Lumens par jour (210 par mois). Un objet à 300 Lumens, c’est donc environ 6 semaines de marche, ou quelques euros avec un pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
+  $('#s-lum').innerHTML=`<h2>Mes Lumens</h2>${T()?`<div class="card dark lumc"><div class="lumrow"><i class="coin xl"></i><div><div class="big">${st.lum}</div><small>Lumens</small></div></div>`:`<div class="card dark"><div class="big" style="color:var(--l)">${st.lum}</div>`}<div class="bar"><b style="width:${d.l/capL()*100}%"></b></div><small>${d.l} sur ${capL()} gagnés aujourd’hui · ${d.s} pas</small></div>${T()?lvlHtml():''}
+  <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+10</b><br><small>par trajet terminé</small></div><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>tous les 500 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div><small style="display:block;margin-top:8px">${abo()?'Ton abonnement double les Lumens de tes trajets, jusqu’à 80 par jour.':'Avec un abonnement, les Lumens de tes trajets sont doublés : jusqu’à 80 par jour au lieu de 40.'}</small>
+  ${chHtml()}<div class="card"><h3>Boutique</h3><small>Un trajet d’environ 4 000 pas rapporte à peu près 18 Lumens, 36 avec un abonnement. Sous chaque objet : le nombre de trajets qu’il demande, ou son prix en pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
   ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`).join('')}
-  <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'200 Lumens'+hint(200)}</button>
-  <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>950 Lumens${hint(950)}</button></div></div>
+  <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'150 Lumens'+hint(150)}</button>
+  <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>500 Lumens${hint(500)}</button></div></div>
   ${tripCard()}<div class="card"><h3>Payer avec son temps ou son argent</h3><div class="grid"><button class="tile" data-a="pack:500:2,99"><b>500</b><br>2,99 €</button><button class="tile" data-a="pack:1200:5,99"><b>1 200</b><br>5,99 €</button><button class="tile" data-a="pack:3000:12,99"><b>3 000</b><br>12,99 €</button></div><p class="muted" style="margin-top:8px">Prototype : les achats sont simulés.</p></div>`}
 function renderProf(){
   $('#s-prof').innerHTML=`<h2>Mon profil</h2><small>Tes proches voient ton trajet en direct (simulation).</small>
-  <div class="card"><h3>Mes proches (3 maximum)</h3>${st.proches.map((p,i)=>`<div class="item">${esc(p)}<button class="btn sm ghost light" style="flex:0" data-a="rm:${i}">Retirer</button></div>`).join('')||'<small>Aucun proche pour l’instant. Ajoute quelqu’un pour partager ton trajet.</small>'}
-  <div class="row" style="margin-top:10px"><input class="in" id="np" placeholder="Prénom" maxlength="20" aria-label="Prénom du proche"><button class="btn sm" style="flex:0" data-a="add">Ajouter</button></div>
+  <div class="card"><h3>Mes proches (3 maximum)</h3>${st.proches.map((p,i)=>`<div class="item"><b style="flex:none;min-width:56px">${esc(p)}</b><input class="in" type="tel" inputmode="tel" data-ti="${i}" value="${esc((st.tels||{})[p]||'')}" placeholder="Numéro" aria-label="Numéro de ${esc(p)}" style="padding:7px 9px"><button class="btn sm ghost light" style="flex:0" data-a="rm:${i}">Retirer</button></div>`).join('')||'<small>Aucun proche pour l’instant. Ajoute quelqu’un pour partager ton trajet.</small>'}
+  <div class="row" style="margin-top:10px"><input class="in" id="np" placeholder="Prénom" maxlength="20" aria-label="Prénom du proche"><input class="in" id="nt" type="tel" inputmode="tel" placeholder="06 12 34 56 78" aria-label="Numéro du proche"><button class="btn sm" style="flex:0" data-a="add">Ajouter</button></div><small style="display:block;margin-top:6px">Avec un numéro, le bouton Alerte ouvre ton appli SMS avec ta position prête à envoyer.</small>
   <label class="t"><input type="checkbox" id="sh" ${st.share?'checked':''}> Partager mon trajet en direct</label></div>
   <div class="card"><h3>Mon domicile</h3>${st.home?`<div class="item"><span>${esc(st.home.n)}</span><button class="btn sm ghost light" style="flex:0" data-a="homeclr">Retirer</button></div>`:'<small>Pour le raccourci « Rentrer chez moi ». Gardé uniquement sur cet appareil.</small>'}
   <div class="row" style="margin-top:10px"><input class="in" id="hm" placeholder="Adresse de ton domicile" aria-label="Adresse du domicile"><button class="btn sm" style="flex:0" data-a="homeset">Enregistrer</button></div></div>
   <div class="card"><h3>Parrainer un ami</h3><small>+50 Lumens pour chaque ami qui s’inscrit avec ton code.</small>
   <div class="item"><b>${esc(st.ref)}</b><button class="btn sm ghost light" style="flex:0" data-a="share">Partager</button></div>
   <div class="item"><small>${st.refs} ami${st.refs>1?'s':''} parrainé${st.refs>1?'s':''}</small><button class="btn sm" style="flex:0;white-space:nowrap" data-a="refsim">Simuler une inscription</button></div></div>
-  <div class="card dark"><h3>Gratuit</h3><p>5 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>4,99 €/mois : 15 trajets par mois, skins exclusifs, Lumens doublés, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>14,99 €/mois pour 5 comptes : trajets illimités, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
+  <div class="card dark"><h3>Gratuit</h3><p>5 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>12,99 €/mois pour 1 compte : trajets illimités, Lumens doublés, skins exclusifs, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>24,99 €/mois pour 5 comptes : trajets illimités, Lumens doublés, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
   ${profExtra()}
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : trajet de Rouen embarqué, marche sans réseau</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
@@ -569,7 +569,9 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='bloc
 const sheet=h=>{$('#sheet').innerHTML=h;$('#sheetbg').style.display='flex'};
 const close=()=>$('#sheetbg').style.display='none';
 $('#sheetbg').addEventListener('click',e=>{if(e.target.id=='sheetbg')close()});
-function addSteps(n){const b=Math.floor(st.steps/1000);st.steps+=n;st.day.s+=n;const g=Math.max(0,Math.min(Math.floor(st.steps/1000)-b,20-st.day.l));st.day.l+=g;st.lum+=g;return g}
+/* Lumens d'un trajet terminé : 10 + 1 tous les 500 pas, doublés avec un abonnement ; plafond de 40 par jour, 80 pour les abonnés */
+const abo=()=>!!(st.plus||st.fam.sub),mul=()=>abo()?2:1,capL=()=>abo()?80:40,perTrip=()=>18*mul();
+function addSteps(n){st.steps+=n;st.day.s+=n;const g=Math.max(0,Math.min((10+Math.floor(n/500))*mul(),capL()-st.day.l));st.day.l+=g;st.lum+=g;return g}
 const curPos=()=>walk?ffm.getLatLng():pos?{lat:pos[0],lng:pos[1]}:cur?{lat:cur.safe.q[0][0],lng:cur.safe.q[0][1]}:map.getCenter();
 function stopWalk(){cmpClear();walk=null;if(trailL){gW.removeLayer(trailL);trailL=null}}
 function locate(){if(!navigator.geolocation)return toast('Géolocalisation indisponible : tape une adresse de départ.');
@@ -598,7 +600,7 @@ function tick(){if(!walk)return;const w=walk,q=w.r.q;
   if(w.prog<1)requestAnimationFrame(tick);else arrive()}
 function arrive(){const r=walk.r,steps=Math.round(r.d/.75);st.km+=r.d/1000;st.walks.push(r.q.filter((_,i)=>i%4==0||i==r.q.length-1));if(st.walks.length>30)st.walks.shift();
   const g=addSteps(steps);st.day.w++;chk();stopWalk();cmpArrive();pos?ffm.setLatLng(pos):gW.removeLayer(ffm);refresh();
-  sheet(`<h2>Bien arrivée !</h2><p>${st.share&&st.proches.length?names()+(st.proches.length>1?' sont prévenus':' est prévenu(e)')+' (simulation).':'Trajet terminé.'}</p><div class="card dark${T()?' reward':''}" style="text-align:center">${T()?'<span class="cs" aria-hidden="true">'+'<i class="coin"></i>'.repeat(5)+'</span>':''}<div class="big" style="color:var(--l)">+${g} Lumen${g>1?'s':''}</div><small>${steps} pas · plafond de 20 Lumens par jour</small></div><button class="btn" data-a="close">Super</button>`)}
+  sheet(`<h2>Bien arrivée !</h2><p>${st.share&&st.proches.length?names()+(st.proches.length>1?' sont prévenus':' est prévenu(e)')+' (simulation).':'Trajet terminé.'}</p><div class="card dark${T()?' reward':''}" style="text-align:center">${T()?'<span class="cs" aria-hidden="true">'+'<i class="coin"></i>'.repeat(5)+'</span>':''}<div class="big" style="color:var(--l)">+${g} Lumen${g>1?'s':''}</div><small>${steps} pas · ${abo()?'doublés par ton abonnement · ':''}plafond de ${capL()} Lumens par jour</small></div><button class="btn" data-a="close">Super</button>`)}
 
 /* ---------- écrans superposés ---------- */
 const ovOpen=(h,keep)=>{const o=$('#ov'),y=o.scrollTop;$('#ovb').innerHTML=h;o.classList.add('on');o.scrollTop=keep?y:0};
@@ -619,13 +621,13 @@ function consent(){ovOpen(`<div style="padding-top:8vh"><small>${OB.length+1} / 
   <button class="btn" data-a="consok" style="width:100%;margin-top:20px">Commencer</button></div>`)}
 
 /* ---------- prix des Lumens en temps de marche et en euros ---------- */
-const wk=p=>Math.max(1,Math.round(p/49)),eur=p=>(p*2.99/500).toFixed(2).replace('.',',');
-const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} sem. de marche · ${eur(p)} €</small>`;
-const lack=n=>`Il te manque ${n} Lumens (≈ ${Math.ceil(n/7)} j de marche).`;
+const wk=p=>Math.max(1,Math.ceil(p/perTrip())),eur=p=>(p*2.99/500).toFixed(2).replace('.',',');
+const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} trajet${wk(p)>1?'s':''}${abo()?'':' ('+Math.max(1,Math.ceil(p/36))+' si abonné)'} · ${eur(p)} €</small>`;
+const lack=n=>`Il te manque ${n} Lumens (≈ ${wk(n)} trajet${wk(n)>1?'s':''}).`;
 
 /* ---------- trajets du mois : 5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille (simulé, compté au démarrage) ---------- */
 const ym=()=>new Date().toISOString().slice(0,7);
-const tripLim=()=>st.fam.sub?Infinity:st.plus?15:5;
+const tripLim=()=>(st.fam.sub||st.plus)?Infinity:5;
 const tripPlan=()=>st.fam.sub?'Pack Famille':st.plus?'Luciole+':'gratuite';
 function tripN(){if(!st.trips||st.trips.m!==ym())st.trips={m:ym(),n:0};return st.trips.n}
 const tripLeft=()=>tripLim()-tripN();
@@ -633,12 +635,12 @@ const nextM=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 function tripCard(){const n=tripN(),L=tripLim(),inf=L===Infinity,left=L-n,full=!inf&&left<=0;
   return`<div class="card"><h3>Trajets ce mois</h3><div class="item" style="border:0;padding:0"><span>Formule ${tripPlan()}</span><b>${inf?n+' · illimité':n+' / '+L}</b></div>
   ${inf?'':`<div class="bar"><b style="width:${Math.min(100,n/L*100)}%${full?';background:#E5484D':''}"></b></div>`}
-  <small>${inf?'Trajets illimités pour toute la famille.':(full?'Tu as utilisé tous tes trajets ce mois. L’alerte et les appels au 17 et au 112 restent disponibles.':'Il te reste '+left+' trajet'+(left>1?'s':'')+' ce mois.')+' Le compteur repart à zéro le 1er '+nextM()+'.'}</small>
-  ${st.fam.sub?'':`${st.plus?'':'<button class="btn sm" style="width:100%;margin-top:10px" data-a="plus">Passer à Luciole+ : 15 trajets pour 4,99 €/mois</button>'}<button class="btn sm${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="fam">Pack Famille : trajets illimités pour 14,99 €/mois</button>${st.plus?'<button class="btn sm ghost light" style="width:100%;margin-top:8px" data-a="plusoff">Revenir à la formule gratuite (simulation)</button>':''}`}</div>`}
+  <small>${inf?(st.fam.sub?'Trajets illimités pour toute la famille.':'Trajets illimités avec Luciole+.'):(full?'Tu as utilisé tous tes trajets ce mois. L’alerte et les appels au 17 et au 112 restent disponibles.':'Il te reste '+left+' trajet'+(left>1?'s':'')+' ce mois.')+' Le compteur repart à zéro le 1er '+nextM()+'.'}</small>
+  ${st.fam.sub?'':`${st.plus?'':'<button class="btn sm" style="width:100%;margin-top:10px" data-a="plus">Passer à Luciole+ : trajets illimités pour 12,99 €/mois</button>'}<button class="btn sm${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="fam">Pack Famille : 5 comptes illimités pour 24,99 €/mois</button>${st.plus?'<button class="btn sm ghost light" style="width:100%;margin-top:8px" data-a="plusoff">Revenir à la formule gratuite (simulation)</button>':''}`}</div>`}
 function quotaSheet(){
   sheet(`<h2>Plus de trajets ce mois</h2><p style="color:var(--t)">Tu as utilisé tes ${tripLim()} trajets de la formule ${tripPlan()}. Le compteur repart à zéro le 1er ${nextM()}.</p>
-  ${st.plus?'':'<button class="btn" style="width:100%;margin-top:12px" data-a="plus">Passer à Luciole+ : 15 trajets pour 4,99 €/mois</button>'}
-  <button class="btn${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="quotafam">Pack Famille : trajets illimités pour 14,99 €/mois</button>
+  ${st.plus?'':'<button class="btn" style="width:100%;margin-top:12px" data-a="plus">Passer à Luciole+ : trajets illimités pour 12,99 €/mois</button>'}
+  <button class="btn${st.plus?'':' ghost light'}" style="width:100%;margin-top:8px" data-a="quotafam">Pack Famille : 5 comptes illimités pour 24,99 €/mois</button>
   <p style="color:var(--t);margin-top:14px">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent disponibles, même sans trajet.</p>
   <div class="row" style="margin-top:10px"><button class="btn alert" data-a="sos">Alerte</button><button class="btn ghost light" data-a="close">Fermer</button></div>`)}
 
@@ -754,7 +756,7 @@ function famDraw(){if(!$('#fsvg'))return;
   $('#ff').innerHTML=famF.slice(-5).reverse().map(e=>`<div class="item"><span>${esc(e.m)}</span><small style="color:#aab2c5">${e.t}</small></div>`).join('')}
 function famTick(){famK.forEach(k=>{if(k.paused||k.arr)return;k.p+=k.sp;if(k.p>=1){k.p=1;k.arr=hhmm();famF.push({t:k.arr,m:k.n+' est arrivé(e) à la maison'});toast(k.n+' est bien arrivé(e) à la maison (simulation)')}});famDraw()}
 function famView(){famInit();
-  if(!st.fam.sub){ovOpen(ovTop('Espace parents')+`<div class="card" style="text-align:center"><small>Pack Famille</small><div class="big" style="color:var(--l);margin:6px 0">14,99 €<span style="font-size:16px"> / mois</span></div><small>Jusqu’à 5 comptes · sans engagement</small></div>
+  if(!st.fam.sub){ovOpen(ovTop('Espace parents')+`<div class="card" style="text-align:center"><small>Pack Famille</small><div class="big" style="color:var(--l);margin:6px 0">24,99 €<span style="font-size:16px"> / mois</span></div><small>Jusqu’à 5 comptes · sans engagement</small></div>
     <div class="card"><h3>Ce que tu obtiens</h3><div class="item" style="border-color:#2a3558"><span>Trajets illimités pour toute la famille</span></div><div class="item" style="border-color:#2a3558"><span>Position en direct de chaque enfant pendant ses trajets</span></div><div class="item" style="border-color:#2a3558"><span>Notification à l’arrivée à la maison, à l’école ou au sport</span></div><div class="item" style="border-color:#2a3558"><span>Trajets récurrents programmés</span></div><div class="item" style="border-color:#2a3558"><span>Interface cartoon pour les enfants</span></div><div class="item" style="border:0"><span>Historique des événements de la journée</span></div></div>
     <div class="card"><h3>Pensé avec les enfants</h3><small>Chaque enfant doit accepter l’invitation. Il voit en permanence que son trajet est partagé et peut mettre le partage en pause (tu en es alors informé). Seules les positions pendant les trajets sont partagées.</small></div>
     <button class="btn" style="width:100%" data-a="famsub">Essayer le Pack Famille (simulation)</button><small style="display:block;margin-top:10px">Prototype : aucun paiement. L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</small>`);return}
@@ -775,6 +777,14 @@ function press(k,el){const n=Date.now();hwT=hwT.filter(t=>n-t<2000);hwT.push(n);
   if(c>=3){hwT=[];hwR=setTimeout(()=>pips(0),900);if(st.disc.on)discAlert('boutons');else toast('Alerte discrète désactivée : active-la dans Profil.')}
   else hwR=setTimeout(()=>{hwT=[];pips(0)},2000)}
 const demoPress=async()=>{for(const k of['vol','pwr','vol']){press(k,document.querySelector('[data-a="hw:'+k+'"]'));await new Promise(r=>setTimeout(r,450))}};
+/* ---------- alerte par vrai SMS : l'appli SMS s'ouvre avec la position, prête à envoyer aux proches qui ont un numéro ---------- */
+const telNorm=v=>{const s=String(v||'').replace(/[^\d+]/g,'');return /^0\d{9}$/.test(s)?'+33'+s.slice(1):/^00\d{8,15}$/.test(s)?'+'+s.slice(2):/^\+\d{8,15}$/.test(s)?s:''};
+const smsTo=()=>st.proches.slice(0,3).filter(n=>telNorm((st.tels||{})[n]));
+function smsUrl(){const ns=smsTo().map(n=>telNorm(st.tels[n]));if(!ns.length)return'';const p=curPos();
+  const b=encodeURIComponent('Alerte Luciole : j’ai besoin d’aide. Ma position : https://maps.google.com/?q='+(+p.lat).toFixed(5)+','+(+p.lng).toFixed(5));
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return ios?(ns.length>1?'sms:/open?addresses='+ns.join(',')+'&body='+b:'sms:'+ns[0]+'&body='+b):'sms:'+ns.join(',')+'?body='+b}
+const smsGo=()=>{const u=smsUrl();if(!u)return false;location.href=u;return true};
 const alertMsg=e=>'Alerte Luciole : j’ai besoin d’aide. Voici ma position en direct : https://www.google.com/maps?q='+e.lat+','+e.lng;
 function discAlert(src){const cs=st.proches.slice(0,3),p=curPos();
   try{navigator.vibrate&&st.disc.vib&&navigator.vibrate([180,90,180])}catch(e){}
@@ -891,7 +901,7 @@ function cmpProg(p,r){if(!cmpOn)return;const f=cmpS.f;
   else if(p>.85&&!f.d&&!cmpS.ci&&!cmpS.cd){f.d=1;cmpSay('Plus que quelques pas. Tu gères !')}}
 function cmpCheck(){cmpSay('Tout va bien ?',{btns:[['Oui, tout va bien','cmpok'],['J’ai besoin d’aide','cmpno',1]]});
   cmpS.ci=setTimeout(()=>{cmpS.ci=null;cmpSay('Je n’ai pas eu de réponse. Je préviens tes proches dans 6 secondes…',{mood:'worry',btns:[['Annuler','cmpcancel']]});
-    cmpS.cd=setTimeout(()=>{cmpS.cd=null;discAlert('compagnon');cmpSay('C’est fait : tes proches ont ta position. Je reste avec toi.',{mood:'worry'})},5000)},12000)}
+    cmpS.cd=setTimeout(()=>{cmpS.cd=null;discAlert('compagnon');cmpSay('C’est fait : tes proches ont ta position. Je reste avec toi.',{mood:'worry',btns:smsTo().length?[['Envoyer aussi par SMS','smssend']]:[]})},5000)},12000)}
 function cmpArrive(){if(!cmpOn)return;cmpClear();cmpSay('Tu es arrivée, bravo ! Je repars faire la luciole.');setTimeout(()=>cmpOff(true),5000)}
 
 /* ---------- faux appel ---------- */
@@ -921,7 +931,7 @@ const A={
     const r=cur[mode];walk={r,prog:0,t0:performance.now()};if(cmpOn||st.cmp.auto)cmpWalk(r);ffm.setLatLng(r.q[0]).addTo(gW);map.setView(r.q[0],17);
     if(st.trail)trailL=L.polyline([],{color:SKINS[st.skin][1],weight:4,dashArray:'1 8',lineCap:'round'}).addTo(gW);refresh();requestAnimationFrame(tick)},
   close,
-  plus(){st.plus=true;close();refresh();toast('Luciole+ activé (simulation) : 15 trajets par mois.')},
+  plus(){st.plus=true;close();refresh();toast('Luciole+ activé (simulation) : trajets illimités.')},
   plusoff(){st.plus=false;refresh();toast('Retour à la formule gratuite (simulation).')},
   quotafam(){close();famView()},
   report(){window._pick=-1;sheet(`<h3>Ce que tu as vu</h3><small>À moins de 30 m de ta position</small><div class="grid" style="margin:12px 0">${TYPES.map((t,j)=>`<button class="tile" data-a="pick:${j}">${t}</button>`).join('')}</div><label class="t"><input type="checkbox" checked> Rester anonyme</label><button class="btn" data-a="send">Envoyer le signalement</button><p class="muted" style="margin-top:8px;color:var(--t)">+5 Lumens dès que d’autres marcheurs le confirment.</p>`)},
@@ -934,7 +944,8 @@ const A={
     if(a.me||a.d>=2){const k=st.alerts.indexOf(a);k>=0?st.alerts.splice(k,1):DM.alerts.splice(DM.alerts.indexOf(a),1);refresh();if(cur&&!walk)plan();toast('Alerte retirée.')}
     else{a.n=Math.max(0,a.n-1);refresh();if(cur&&!walk)plan();toast('Merci. Un autre marcheur doit confirmer pour retirer cette alerte.')}},
   async sos(){const p=curPos();
-    sheet(`<h2>Besoin d’aide ?</h2><p style="color:var(--t)">${st.proches.length?'Ta position serait envoyée à '+names()+' (simulation : rien n’est envoyé dans ce prototype).':'Ajoute des proches dans ton profil pour qu’ils reçoivent ta position.'}</p>
+    sheet(`<h2>Besoin d’aide ?</h2><p style="color:var(--t)">${smsTo().length?'Envoie ta position par SMS à '+smsTo().map(esc).join(' et ')+' : ton appli SMS s’ouvre avec le message prêt, il ne reste qu’à appuyer sur Envoyer.':st.proches.length?'Ajoute le numéro d’un proche dans ton profil pour lui envoyer ta position par SMS.':'Ajoute des proches et leur numéro dans ton profil pour qu’ils reçoivent ta position.'}</p>
+    ${smsTo().length?`<a class="btn" style="width:100%;margin-top:12px" href="${smsUrl()}">Envoyer ma position par SMS</a>`:''}
     <div class="row" style="margin:14px 0"><a class="btn alert" href="tel:17">Appeler le 17</a><a class="btn alert" href="tel:112">Appeler le 112</a></div>
     <div id="nsp"><small>Recherche de la SafePlace la plus proche…</small></div>
     <button class="btn ghost light" data-a="close" style="width:100%;margin-top:8px">Je suis en sécurité</button>`);
@@ -947,8 +958,8 @@ const A={
   theme(k){const T=THEMES[k];if(!T)return;if(!st.themes.includes(k)){if(T[1]&&st.lum<T[1])return toast(lack(T[1]-st.lum));if(T[1]){st.lum-=T[1];toast('Thème débloqué !')}st.themes.push(k)}
      st.theme=k;applyTheme();refresh();if($('#sheetbg').style.display=='flex')sheetTheme()},
    thm(){sheetTheme()},
-  trail(){if(!st.owned.includes('trail')){if(st.lum<200)return toast(lack(200-st.lum));st.lum-=200;st.owned.push('trail')}st.trail=!st.trail;refresh()},
-  cafe(){if(st.lum<950)return toast(lack(950-st.lum));st.lum-=950;refresh();sheet(`<h2>Un café offert</h2><p style="color:var(--t)">Montre ce code chez ton partenaire :</p><div class="big" style="text-align:center;margin:12px 0">LUCI-${Math.floor(1000+Math.random()*9000)}</div><button class="btn" data-a="close">Merci</button>`)},
+  trail(){if(!st.owned.includes('trail')){if(st.lum<150)return toast(lack(150-st.lum));st.lum-=150;st.owned.push('trail')}st.trail=!st.trail;refresh()},
+  cafe(){if(st.lum<500)return toast(lack(500-st.lum));st.lum-=500;refresh();sheet(`<h2>Un café offert</h2><p style="color:var(--t)">Montre ce code chez ton partenaire :</p><div class="big" style="text-align:center;margin:12px 0">LUCI-${Math.floor(1000+Math.random()*9000)}</div><button class="btn" data-a="close">Merci</button>`)},
   pack(n,pr){st.lum+=+n;refresh();toast('Achat simulé ('+pr+' €) : +'+n+' Lumens')},
   share(){const t='Rejoins-moi sur Luciole, le GPS piéton qui t’éclaire ! Mon code : '+st.ref;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Message copié.'),()=>toast(t));else toast(t)},
@@ -989,7 +1000,8 @@ const A={
   voxkeep(){cmpSay('Parfait, je garde cette voix.')},
   cmpok(){cmpClear();cmpSay('Super ! Je reste avec toi jusqu’au bout.')},
   cmpno(){cmpClear();cmpSay('Je suis là. Que veux-tu faire ?',{mood:'worry',btns:[['Alerter mes proches','cmpalert'],['Faux appel','fakecall',1],['Appeler le 17','cmpcall',1]]})},
-  cmpalert(){cmpClear();discAlert('compagnon');cmpSay('Tes proches ont ta position. Je ne te lâche pas.',{mood:'worry'})},
+  cmpalert(){cmpClear();if(smsGo())return cmpSay('J’ai ouvert tes SMS avec ta position : appuie sur Envoyer. Je reste avec toi.',{mood:'worry'});discAlert('compagnon');cmpSay('Tes proches ont ta position. Je ne te lâche pas.',{mood:'worry'})},
+  smssend(){smsGo()||toast('Ajoute le numéro d’un proche dans Profil.')},
   cmpcall(){location.href='tel:17'},
   cmpcancel(){cmpClear();cmpSay('D’accord, j’annule. Dis-moi si tu as besoin de moi.')},
   fakecall(){fakeCall()},
@@ -1000,8 +1012,8 @@ const A={
   famunsub(){if(confirm('Résilier le Pack Famille (simulation) ?')){st.fam.sub=false;save();famView();refresh()}},
   fampause(i){const k=famK[+i];if(!k||k.arr)return toast('Ce trajet est terminé.');k.paused=!k.paused;famF.push({t:hhmm(),m:k.n+(k.paused?' a mis le partage en pause':' a repris le partage')});famDraw()},
   famcall(i){toast('Appel vers '+famK[+i].n+' (simulation)')},
-  add(){const v=$('#np').value.trim();if(st.proches.length>=3)return toast('3 proches maximum : retire-en un pour en ajouter.');if(!v)return toast('Écris un prénom.');st.proches.push(v);refresh()},
-  rm(i){st.proches.splice(+i,1);refresh()},
+  add(){const v=$('#np').value.trim();if(st.proches.length>=3)return toast('3 proches maximum : retire-en un pour en ajouter.');if(!v)return toast('Écris un prénom.');const t=(($('#nt')||{}).value||'').trim();if(t&&!telNorm(t))return toast('Numéro invalide : écris par exemple 06 12 34 56 78.');st.proches.push(v);st.tels=st.tels||{};if(t)st.tels[v]=t;refresh()},
+  rm(i){const n=st.proches.splice(+i,1)[0];if(st.tels&&!st.proches.includes(n))delete st.tels[n];refresh()},
   reset(){if(confirm('Remettre la démo à zéro ?')){const d=st.demo,o=st.onb,c=st.consent;st=fresh();st.onb=o;st.consent=c;setDemo(d)}}
 };
 document.addEventListener('click',e=>{const sh=e.target.classList&&e.target.classList.contains('sheet')?e.target:null;if(sh&&e.offsetY<30){sh.classList.toggle('min');cmpPlace();return}const t=e.target.closest('[data-a]');if(!t)return;const[a,...x]=t.dataset.a.split(':');A[a]&&A[a](...x,t)});
@@ -1009,7 +1021,7 @@ document.addEventListener('input',e=>{if(e.target.id=='from'||e.target.id=='to')
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key=='Enter'&&(id=='from'||id=='to')){
   if(sug.length&&sugW==id&&sugQ==e.target.value.trim())A.pickp(id,0);else suggest(id,true)}});
 document.addEventListener('change',e=>{if(e.target.id=='sh'){st.share=e.target.checked;save()}if(e.target.id=='dm')setDemo(e.target.checked);if(e.target.id=='d1'){st.disc.on=e.target.checked;save()}if(e.target.id=='d2'){st.disc.vib=e.target.checked;save()}if(e.target.id=='d3'){st.disc.sim=e.target.checked;refresh()}if(e.target.id=='cv'){st.cmp.voice=e.target.checked;save()}if(e.target.id=='ca'){st.cmp.auto=e.target.checked;save()}if(e.target.id=='k2'){st.consent=Object.assign(st.consent||{loc:1},{b2b:e.target.checked});save()}});
-document.addEventListener('change',e=>{if(e.target.id=='vx'){st.cmp.vox=e.target.value;save();speak('Salut, c’est Luciole. Je reste avec toi jusqu’à chez toi.')}if(e.target.id=='toon'){st.toon=e.target.checked;save();refresh();toast(st.toon?'Interface cartoon activée.':'Interface simple rétablie.')}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ti!=null){const n=st.proches[+e.target.dataset.ti],v=e.target.value.trim();if(!n)return;st.tels=st.tels||{};if(v&&!telNorm(v))return toast('Numéro invalide : écris par exemple 06 12 34 56 78.');if(v)st.tels[n]=v;else delete st.tels[n];save();toast(v?'Numéro de '+n+' enregistré.':'Numéro retiré.')}if(e.target.id=='vx'){st.cmp.vox=e.target.value;save();speak('Salut, c’est Luciole. Je reste avec toi jusqu’à chez toi.')}if(e.target.id=='toon'){st.toon=e.target.checked;save();refresh();toast(st.toon?'Interface cartoon activée.':'Interface simple rétablie.')}});
 document.addEventListener('keydown',e=>{if(e.key=='AudioVolumeUp'||e.key=='AudioVolumeDown')press('vol')});
 applyTheme();map.fitBounds(FR_BOUNDS,{padding:[10,10]});/* l'app s'ouvre toujours sur la carte de France */
 if(!navigator.onLine)toast('Hors ligne : touche « Trajet démo » pour présenter sans internet.');
