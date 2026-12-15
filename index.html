@@ -521,8 +521,8 @@ function renderMe(){const q=new Set(st.walks.flat().map(p=>Math.round(p[0]*200)+
   ${st.walks.length?'':'<p>Termine un trajet pour illuminer ta première rue.</p>'}<button class="btn" style="width:100%;margin-top:8px" data-a="wrapped">Voir mon Luciole Wrapped</button>`}
 function renderLum(){const d=st.day;
   $('#s-lum').innerHTML=`<h2>Mes Lumens</h2>${T()?`<div class="card dark lumc"><div class="lumrow"><i class="coin xl"></i><div><div class="big">${st.lum}</div><small>Lumens</small></div></div>`:`<div class="card dark"><div class="big" style="color:var(--l)">${st.lum}</div>`}<div class="bar"><b style="width:${d.l/capL()*100}%"></b></div><small>${d.l} sur ${capL()} gagnés aujourd’hui · ${d.s} pas</small></div>${T()?lvlHtml():''}
-  <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+10</b><br><small>par trajet terminé</small></div><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>tous les 500 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div><small style="display:block;margin-top:8px">${abo()?'Ton abonnement double les Lumens de tes trajets, jusqu’à 80 par jour.':'Avec un abonnement, les Lumens de tes trajets sont doublés : jusqu’à 80 par jour au lieu de 40.'}</small>
-  ${chHtml()}<div class="card"><h3>Boutique</h3><small>Un trajet d’environ 4 000 pas rapporte à peu près 18 Lumens, 36 avec un abonnement. Sous chaque objet : le nombre de trajets qu’il demande, ou son prix en pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
+  <div class="grid4"><div class="card" style="margin:0;padding:10px"><b>+10</b><br><small>par trajet terminé</small></div><div class="card" style="margin:0;padding:10px"><b>+1</b><br><small>tous les 500 pas</small></div><div class="card" style="margin:0;padding:10px"><b>+5</b><br><small>signalement validé</small></div><div class="card" style="margin:0;padding:10px"><b>+50</b><br><small>ami parrainé</small></div></div><small style="display:block;margin-top:8px">Tes trajets te rapportent jusqu’à 50 Lumens par jour.</small>
+  ${chHtml()}<div class="card"><h3>Boutique</h3><small>Un trajet d’environ 4 000 pas rapporte à peu près 18 Lumens. Sous chaque objet : le nombre de trajets qu’il demande, ou son prix en pack.</small><div class="grid2" style="margin-top:10px">${Object.entries(SKINS).map(([k,[n,c,p]])=>{const o=st.owned.includes(k);return`<button class="tile ${st.skin==k?'on':''}" data-a="buy:${k}:${p}"><div class="orb" style="background:${c}"></div><b>${n}</b><br>${st.skin==k?'Équipé':o?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`}).join('')}
   ${Object.entries(THEMES).filter(([k])=>k!='nuit').map(([k,[n,p,,,bg,gr]])=>`<button class="tile ${st.theme==k?'on':''}" data-a="theme:${k}"><div class="orb" style="background:${bg};border:3px solid ${gr}"></div><b>Thème ${n}</b><br>${st.theme==k?'Équipé':st.themes.includes(k)?'Équiper':(p?p+' Lumens'+hint(p):'Gratuit')}</button>`).join('')}
   <button class="tile ${st.trail?'on':''}" data-a="trail"><div class="orb" style="background:repeating-linear-gradient(90deg,#F5C451 0 4px,transparent 4px 9px)"></div><b>Traînée lumineuse</b><br>${st.trail?'Activée':st.owned.includes('trail')?'Activer':'150 Lumens'+hint(150)}</button>
   <button class="tile" data-a="cafe"><div class="orb" style="background:#8C5E00"></div><b>Café partenaire</b><br>500 Lumens${hint(500)}</button></div></div>
@@ -537,7 +537,7 @@ function renderProf(){
   <div class="card"><h3>Parrainer un ami</h3><small>+50 Lumens pour chaque ami qui s’inscrit avec ton code.</small>
   <div class="item"><b>${esc(st.ref)}</b><button class="btn sm ghost light" style="flex:0" data-a="share">Partager</button></div>
   <div class="item"><small>${st.refs} ami${st.refs>1?'s':''} parrainé${st.refs>1?'s':''}</small><button class="btn sm" style="flex:0;white-space:nowrap" data-a="refsim">Simuler une inscription</button></div></div>
-  <div class="card dark"><h3>Gratuit</h3><p>5 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>12,99 €/mois pour 1 compte : trajets illimités, Lumens doublés, skins exclusifs, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>24,99 €/mois pour 5 comptes : trajets illimités, Lumens doublés, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
+  <div class="card dark"><h3>Gratuit</h3><p>5 trajets par mois.</p><h3 style="margin-top:12px">Luciole+</h3><p>12,99 €/mois pour 1 compte : trajets illimités, skins exclusifs, statistiques détaillées, mode hors ligne.</p><h3 style="margin-top:12px">Pack Famille</h3><p>24,99 €/mois pour 5 comptes : trajets illimités, tableau de bord parents, trajets récurrents, arrivées notifiées, interface cartoon pour les enfants.</p><p style="margin-top:10px;color:var(--l)">L’alerte, l’alerte discrète et les appels au 17 et au 112 restent gratuits pour tous.</p></div>
   ${profExtra()}
   <div class="card"><label class="t" style="margin:0"><input type="checkbox" id="dm" ${st.demo?'checked':''}> Mode démo : trajet de Rouen embarqué, marche sans réseau</label></div>
   <button class="btn ghost light" data-a="reset" style="width:100%">Réinitialiser la démo</button>`}
@@ -569,9 +569,9 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='bloc
 const sheet=h=>{$('#sheet').innerHTML=h;$('#sheetbg').style.display='flex'};
 const close=()=>$('#sheetbg').style.display='none';
 $('#sheetbg').addEventListener('click',e=>{if(e.target.id=='sheetbg')close()});
-/* Lumens d'un trajet terminé : 10 + 1 tous les 500 pas, doublés avec un abonnement ; plafond de 40 par jour, 80 pour les abonnés */
-const abo=()=>!!(st.plus||st.fam.sub),mul=()=>abo()?2:1,capL=()=>abo()?80:40,perTrip=()=>18*mul();
-function addSteps(n){st.steps+=n;st.day.s+=n;const g=Math.max(0,Math.min((10+Math.floor(n/500))*mul(),capL()-st.day.l));st.day.l+=g;st.lum+=g;return g}
+/* Lumens d'un trajet terminé : 10 + 1 tous les 500 pas, plafond de 50 par jour pour tout le monde */
+const capL=()=>50,perTrip=()=>18;
+function addSteps(n){st.steps+=n;st.day.s+=n;const g=Math.max(0,Math.min(10+Math.floor(n/500),capL()-st.day.l));st.day.l+=g;st.lum+=g;return g}
 const curPos=()=>walk?ffm.getLatLng():pos?{lat:pos[0],lng:pos[1]}:cur?{lat:cur.safe.q[0][0],lng:cur.safe.q[0][1]}:map.getCenter();
 function stopWalk(){cmpClear();walk=null;if(trailL){gW.removeLayer(trailL);trailL=null}}
 function locate(){if(!navigator.geolocation)return toast('Géolocalisation indisponible : tape une adresse de départ.');
@@ -600,7 +600,7 @@ function tick(){if(!walk)return;const w=walk,q=w.r.q;
   if(w.prog<1)requestAnimationFrame(tick);else arrive()}
 function arrive(){const r=walk.r,steps=Math.round(r.d/.75);st.km+=r.d/1000;st.walks.push(r.q.filter((_,i)=>i%4==0||i==r.q.length-1));if(st.walks.length>30)st.walks.shift();
   const g=addSteps(steps);st.day.w++;chk();stopWalk();cmpArrive();pos?ffm.setLatLng(pos):gW.removeLayer(ffm);refresh();
-  sheet(`<h2>Bien arrivée !</h2><p>${st.share&&st.proches.length?names()+(st.proches.length>1?' sont prévenus':' est prévenu(e)')+' (simulation).':'Trajet terminé.'}</p><div class="card dark${T()?' reward':''}" style="text-align:center">${T()?'<span class="cs" aria-hidden="true">'+'<i class="coin"></i>'.repeat(5)+'</span>':''}<div class="big" style="color:var(--l)">+${g} Lumen${g>1?'s':''}</div><small>${steps} pas · ${abo()?'doublés par ton abonnement · ':''}plafond de ${capL()} Lumens par jour</small></div><button class="btn" data-a="close">Super</button>`)}
+  sheet(`<h2>Bien arrivée !</h2><p>${st.share&&st.proches.length?names()+(st.proches.length>1?' sont prévenus':' est prévenu(e)')+' (simulation).':'Trajet terminé.'}</p><div class="card dark${T()?' reward':''}" style="text-align:center">${T()?'<span class="cs" aria-hidden="true">'+'<i class="coin"></i>'.repeat(5)+'</span>':''}<div class="big" style="color:var(--l)">+${g} Lumen${g>1?'s':''}</div><small>${steps} pas · plafond de ${capL()} Lumens par jour</small></div><button class="btn" data-a="close">Super</button>`)}
 
 /* ---------- écrans superposés ---------- */
 const ovOpen=(h,keep)=>{const o=$('#ov'),y=o.scrollTop;$('#ovb').innerHTML=h;o.classList.add('on');o.scrollTop=keep?y:0};
@@ -622,7 +622,7 @@ function consent(){ovOpen(`<div style="padding-top:8vh"><small>${OB.length+1} / 
 
 /* ---------- prix des Lumens en temps de marche et en euros ---------- */
 const wk=p=>Math.max(1,Math.ceil(p/perTrip())),eur=p=>(p*2.99/500).toFixed(2).replace('.',',');
-const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} trajet${wk(p)>1?'s':''}${abo()?'':' ('+Math.max(1,Math.ceil(p/36))+' si abonné)'} · ${eur(p)} €</small>`;
+const hint=p=>`<br><small style="font-size:11px">≈ ${wk(p)} trajet${wk(p)>1?'s':''} · ${eur(p)} €</small>`;
 const lack=n=>`Il te manque ${n} Lumens (≈ ${wk(n)} trajet${wk(n)>1?'s':''}).`;
 
 /* ---------- trajets du mois : 5 en gratuit, 15 avec Luciole+, illimités avec le Pack Famille (simulé, compté au démarrage) ---------- */
