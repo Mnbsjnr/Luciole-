@@ -849,7 +849,7 @@ const voxSorted=()=>VOX.slice().sort((a,b)=>voxScore(b)-voxScore(a));
 const voxAuto=()=>voxSorted()[0]||null;
 const voxPick=()=>(st.cmp.vox&&VOX.find(v=>v.voiceURI===st.cmp.vox))||voxAuto();
 const voxName=v=>v.name.replace(/\s*-\s*French.*$/i,'');
-function voxOpts(){if(!VOX.length)return'<option value="">Voix par défaut de l’appareil</option>';
+function voxOpts(){if(!VOX.length)voxLoad();if(!VOX.length)return'<option value="">Voix par défaut de l’appareil</option>';
   return`<option value="">Automatique : ${esc(voxName(voxAuto()))}</option>`+voxSorted().map(v=>`<option value="${esc(v.voiceURI)}"${st.cmp.vox===v.voiceURI?' selected':''}>${esc(voxName(v))}${/^fr[-_]fr/i.test(v.lang)?'':' ('+esc(v.lang)+')'}</option>`).join('')}
 /* lu comme on parle : unités en toutes lettres, une phrase à la fois avec une respiration entre chaque */
 const sayable=t=>t.replace(/…/g,'.').replace(/(\d)\s?km\b/g,'$1 kilomètres').replace(/(\d)\s?min\b/g,'$1 minutes').replace(/(\d)\s?m\b/g,'$1 mètres').replace(/(\d)\s?%/g,'$1 pour cent');
@@ -857,14 +857,16 @@ function speak(t){try{if(!window.speechSynthesis)return;if(!VOX.length)voxLoad()
   const v=voxPick(),nat=!!(v&&NAT.test(v.name));
   (sayable(t).match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:'fr-FR';try{if(v)u.voice=v}catch(e){}
     u.rate=nat?1:.98;u.pitch=nat?1:(/\?$/.test(x)?1.12:1.04);speechSynthesis.speak(u)})}catch(e){}}
-if(window.speechSynthesis){voxLoad();try{speechSynthesis.addEventListener('voiceschanged',()=>{voxLoad();if(tab=='prof')refresh()})}catch(e){}}
+if(window.speechSynthesis){const vr=()=>{const n=VOX.length;voxLoad();if(VOX.length!=n&&tab=='prof')refresh()};vr();
+  try{speechSynthesis.addEventListener('voiceschanged',vr)}catch(e){try{speechSynthesis.onvoiceschanged=vr}catch(e){}}setTimeout(vr,1200);setTimeout(vr,4000)}
+const voxShort=v=>voxName(v).replace(/\s*\(.*?\)\s*/g,' ').trim();
 const TIPS=['Reste sur les rues passantes et garde ton téléphone en main.','Si quelque chose te met mal à l’aise, entre dans un commerce ouvert : je te montre les plus proches.','Tu peux envoyer une alerte discrète avec 3 pressions rapides sur les boutons du téléphone.','Je ne te juge jamais : si tu veux un faux appel, dis-le-moi.'];
 let cmpOn=false,cmpTy=null,cmpS={f:{},ci:null,cd:null,t:0};
 function cmpPlace(){try{const c=$('#cmp');if(!cmpOn||tab!='trip'){c.classList.remove('on');return}const s=$('#s-trip');c.style.bottom=($('#app').clientHeight-s.offsetTop+8)+'px';c.classList.add('on')}catch(e){}}
 function cmpStart(quiet){if(cmpOn){if(!quiet)cmpSay(TIPS[cmpS.t++%TIPS.length]);return}
   cmpOn=true;cmpS={f:{},ci:null,cd:null,t:0};const c=$('#cmp');c.classList.remove('bye');
   c.innerHTML=`<button class="cf" id="cf" data-a="cmptip" aria-label="Luciole, ton compagnon : touche pour un conseil">${CF}</button><div class="cb" id="cb" role="status" aria-live="polite"><span id="cbt"></span><div class="row" id="cbb" style="margin-top:8px;flex-wrap:wrap"></div></div><button class="cx" data-a="cmpoff" aria-label="Fermer le compagnon">×</button>`;
-  cmpPlace();if(!quiet)cmpSay('Salut, je suis Luciole ! Je reste avec toi pendant ton trajet.',{btns:[['Faux appel','fakecall',1],['Voix','cmpvoice',1]]})}
+  cmpPlace();if(!quiet)cmpSay('Salut, je suis Luciole ! Je reste avec toi pendant ton trajet.',{btns:[['Faux appel','fakecall',1],st.cmp.voice?['Changer de voix','voxnext',1]:['Voix','cmpvoice',1]]})}
 function cmpOff(anim){clearInterval(cmpTy);cmpClear();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   const fin=()=>{cmpOn=false;const c=$('#cmp');c.classList.remove('on','bye');c.innerHTML=''};
   if(anim&&cmpOn){$('#cmp').classList.add('bye');setTimeout(fin,700)}else fin()}
@@ -975,7 +977,11 @@ const A={
   voxtest(){speak('Salut, c’est Luciole ! Je reste avec toi jusqu’à chez toi. Tout va bien ?')},
   cmptip(){cmpSay(TIPS[cmpS.t++%TIPS.length])},
   cmpoff(){cmpOff(true)},
-  cmpvoice(){st.cmp.voice=!st.cmp.voice;save();cmpSay(st.cmp.voice?'Voix activée. Je te parle dans les écouteurs.':'Voix coupée.')},
+  cmpvoice(){st.cmp.voice=!st.cmp.voice;save();cmpSay(st.cmp.voice?'Voix activée. Je te parle dans les écouteurs.':'Voix coupée.',st.cmp.voice?{btns:[['Changer de voix','voxnext',1],['Couper la voix','cmpvoice',1]]}:{btns:[['Voix','cmpvoice',1]]})},
+  voxnext(){if(!VOX.length)voxLoad();const L=voxSorted();if(L.length<2)return cmpSay('Je n’ai trouvé qu’une seule voix française sur cet appareil.');
+    const cur=voxPick(),v=L[(L.indexOf(cur)+1)%L.length];st.cmp.vox=v.voiceURI;st.cmp.voice=true;save();if(tab=='prof')refresh();
+    cmpSay('Voici la voix '+voxShort(v)+'. Elle te plaît ?',{btns:[['Changer de voix','voxnext',1],['Garder celle-ci','voxkeep']]})},
+  voxkeep(){cmpSay('Parfait, je garde cette voix.')},
   cmpok(){cmpClear();cmpSay('Super ! Je reste avec toi jusqu’au bout.')},
   cmpno(){cmpClear();cmpSay('Je suis là. Que veux-tu faire ?',{mood:'worry',btns:[['Alerter mes proches','cmpalert'],['Faux appel','fakecall',1],['Appeler le 17','cmpcall',1]]})},
   cmpalert(){cmpClear();discAlert('compagnon');cmpSay('Tes proches ont ta position. Je ne te lâche pas.',{mood:'worry'})},
